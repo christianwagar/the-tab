@@ -26,7 +26,11 @@ export function parseCursor(file: string, text: string): ParsedExport {
     return {
       events: [],
       issues: [
-        { file, message: "No date column in this CSV, so it was not read as Cursor usage." },
+        {
+          file,
+          message:
+            "No date column in this CSV, so it was not read as Cursor usage. Export it again from the Cursor usage page with Export CSV.",
+        },
       ],
     };
   }
