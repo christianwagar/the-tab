@@ -167,6 +167,7 @@ export function walkFromHours(hours: number, config: Assumptions) {
   const halfway = !beyond && fraction >= low && fraction <= high;
   const rounded = Math.round(miles);
   const mileWord = rounded === 1 ? "mile" : "miles";
+  const milesText = rounded === 0 && miles > 0 ? "Less than a mile" : `${rounded} ${mileWord}`;
   const totalLabel = total.toLocaleString("en-US");
   const city = (beyond ? "Miami" : place).split(",")[0] ?? place;
 
@@ -177,7 +178,7 @@ export function walkFromHours(hours: number, config: Assumptions) {
     pin = "New York is still the start line.";
   } else if (miles < 15) {
     sentence = "That's a short walk. You would still be in New York.";
-    pin = `${rounded} ${mileWord}, of ${totalLabel} to Miami.`;
+    pin = `${milesText}, of ${totalLabel} to Miami.`;
   } else if (beyond) {
     const extra = Math.round(miles - total);
     const extraWord = extra === 1 ? "mile" : "miles";
@@ -202,7 +203,7 @@ export function walkFromHours(hours: number, config: Assumptions) {
     sentence,
     pin,
     youLabel: `You · ${hours <= 0 ? "New York" : city}`,
-    milesLabel: `${rounded} ${mileWord}`,
+    milesLabel: milesText,
   };
 }
 

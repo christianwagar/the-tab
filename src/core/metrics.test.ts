@@ -35,6 +35,32 @@ describe("hours", () => {
     expect(walk.pin).toContain("1 mile");
   });
 
+  it("reads a tiny year in minutes, chats, and less than a mile", () => {
+    const start = Date.UTC(2026, 5, 3, 14, 0);
+    const events = [
+      event({
+        timestamp: new Date(start).toISOString(),
+        source: "chatgpt",
+        conversationId: "c1",
+        title: "Quick email",
+      }),
+      event({
+        timestamp: new Date(start + 40_000).toISOString(),
+        source: "chatgpt",
+        conversationId: "c1",
+        role: "assistant",
+        model: "GPT-4o",
+      }),
+    ];
+    const report = buildReport(events, { now: new Date("2026-11-30T12:00:00Z") });
+    expect(report.share.hours).toBe("2");
+    expect(report.share.tools[0].hours).toBe("2m");
+    expect(report.deep.hours.title).toBe("2 minutes, unpacked");
+    expect(report.deep.activity.rows).toContainEqual(["Busiest day", "Jun 3 · 1 chat"]);
+    expect(report.walk.milesLabel).toBe("Less than a mile");
+    expect(report.deep.hours.note).toContain("2 minutes at 3 mph is less than a mile");
+  });
+
   it("splits on the gap, then applies the floor and the cap", () => {
     const source = "chatgpt" as const;
     const events = [

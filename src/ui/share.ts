@@ -1,4 +1,5 @@
 import type { TabReport } from "../core/types";
+import { shareHoursLabel } from "../core/format";
 import { markLabel, markPath } from "./marks";
 
 /** Draw the 9:16 share card. Tokens are not on it. */
@@ -72,7 +73,7 @@ function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
   }
 
   const rows: [string, string][] = [
-    ["Hours with AI", report.share.hours],
+    [shareHoursLabel(report.hours), report.share.hours],
     ["Personality", report.share.personality],
     ["Per useful outcome", report.share.perOutcome],
     ["Most-used model", report.share.topModel],
