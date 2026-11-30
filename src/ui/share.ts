@@ -68,8 +68,12 @@ function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
   ctx.fillText(" —", 84 + prefix, 280);
   ctx.fillText("The Tab", 84, 392);
 
+  ctx.font = "750 40px 'DM Sans', sans-serif";
+  ctx.fillStyle = "#e6edf3";
+  ctx.fillText("Finding Value in the Volume.", 84, 468);
+
   if (report.example) {
-    roundPill(ctx, 84, 440, "EXAMPLE DATA");
+    roundPill(ctx, 84, 500, "EXAMPLE DATA");
   }
 
   const rows: [string, string][] = [
@@ -78,7 +82,7 @@ function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
     ["Per useful outcome", report.share.perOutcome],
     ["Most-used model", report.share.topModel],
   ];
-  let y = report.example ? 560 : 500;
+  let y = report.example ? 620 : 560;
   ctx.strokeStyle = "#30363d";
   ctx.lineWidth = 2;
   for (const [label, value] of rows) {

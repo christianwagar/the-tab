@@ -105,7 +105,7 @@ def main() -> None:
     body = font(FONT_REG, 26)
     draw.text((72, 188), "A private, in-browser year-end", font=body, fill=MUTED)
     draw.text((72, 224), "recap of your whole AI stack.", font=body, fill=MUTED)
-    draw.text((72, 276), "Volume isn't always value.", font=font(FONT, 30), fill=TEXT)
+    draw.text((72, 276), "Finding Value in the Volume.", font=font(FONT, 30), fill=TEXT)
     draw.text((72, 324), "Time and value over tokens.", font=font(FONT_MED, 22), fill=MUTED)
 
     draw.line((72, 430, W - 72, 430), fill=LINE, width=1)

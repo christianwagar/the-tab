@@ -1008,6 +1008,14 @@ h2.display {
   line-height: 1.35;
 }
 
+.share-body {
+  gap: 8px;
+}
+
+.share-body .welcome-tag {
+  margin: 0;
+}
+
 .share-stats {
   display: flex;
   flex-direction: column;
@@ -1015,6 +1023,10 @@ h2.display {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.share-body .share-stats li {
+  padding: 8px 0;
 }
 
 .share-stats li {

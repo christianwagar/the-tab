@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="bannerTitle bannerDesc">
   <title id="bannerTitle">’26 — The Tab</title>
-  <desc id="bannerDesc">Time and value over tokens.</desc>
+  <desc id="bannerDesc">Finding Value in the Volume.</desc>
   <rect width="1280" height="360" fill="#0d1117"/>
   <text x="72" y="112" fill="#c2e66b" font-family="DM Sans, Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2.2">YEAR-END RECAP</text>
   <text x="72" y="196" font-family="DM Sans, Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="72" font-weight="700" letter-spacing="-3.2">
     <tspan fill="#c2e66b">’26</tspan><tspan fill="#e6edf3"> — The Tab</tspan>
   </text>
-  <text x="72" y="246" fill="#8b949e" font-family="DM Sans, Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="500">Time and value over tokens.</text>
+  <text x="72" y="246" fill="#8b949e" font-family="DM Sans, Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="500">Finding Value in the Volume.</text>
   <g aria-hidden="true">
     <rect x="960" y="124" width="248" height="10" rx="5" fill="#d9f0a3"/>
     <rect x="1015" y="146" width="193" height="10" rx="5" fill="#7ad151"/>
