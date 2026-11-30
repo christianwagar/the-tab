@@ -2,7 +2,7 @@
 
 Follow `AGENTS.md`. The short version:
 
-- Edit metrics and parsers in `src/core`. That folder has no DOM and must stay that way so a CLI can import it later.
+- Edit metrics and parsers in `src/core`. That folder has no DOM and must stay that way so `packages/cli` can import it.
 - Edit the page, the story cards, and the share PNG in `src/ui`.
 - Change modeled numbers only in `src/core/assumptions.ts`, then update the tests.
 - Do not invent prices. A `-` in a Cursor CSV is included usage.

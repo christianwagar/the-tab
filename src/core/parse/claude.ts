@@ -119,27 +119,33 @@ function roleOf(message: Record<string, unknown>): Role {
   return "other";
 }
 
+/**
+ * Exports ship two copies of the body. `content` is the structured one.
+ * `text` is a flat rendering, and it can insert a placeholder where a
+ * thinking or tool block was. Prefer text blocks from `content` when they
+ * exist. Fall back to the plain `text` field, or to `content` as a string.
+ */
 function textOf(message: Record<string, unknown>): string {
+  const blocks = textFromContent(message.content);
+  if (blocks) return blocks;
   if (typeof message.text === "string") return message.text;
-  const content = message.content;
-  if (typeof content === "string") return content;
-  if (Array.isArray(content)) {
-    return content
-      .map((part) => {
-        if (typeof part === "string") return part;
-        if (
-          part &&
-          typeof part === "object" &&
-          typeof (part as Record<string, unknown>).text === "string"
-        ) {
-          return (part as Record<string, unknown>).text as string;
-        }
-        return "";
-      })
-      .filter(Boolean)
-      .join("\n");
-  }
+  if (typeof message.content === "string") return message.content;
   return "";
+}
+
+function textFromContent(content: unknown): string {
+  if (!Array.isArray(content)) return "";
+  return content
+    .map((part) => {
+      if (typeof part === "string") return part;
+      if (!part || typeof part !== "object") return "";
+      const record = part as Record<string, unknown>;
+      const type = typeof record.type === "string" ? record.type : "text";
+      if (type !== "text" && type !== "voice_note") return "";
+      return typeof record.text === "string" ? record.text : "";
+    })
+    .filter(Boolean)
+    .join("\n");
 }
 
 function stringOf(value: unknown): string | null {

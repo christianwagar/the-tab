@@ -307,6 +307,14 @@
   font-size: 52px;
 }
 
+.welcome-tag {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
 .welcome-sub {
   font-size: 15px;
   color: var(--muted);

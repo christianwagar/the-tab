@@ -6,7 +6,7 @@
     <title>’26 — The Tab</title>
     <meta
       name="description"
-      content="A private, in-browser year-end recap of your whole AI stack. Time and value over tokens. Your files never leave the browser."
+      content="A private, in-browser year-end recap of your whole AI stack. Volume isn't always value. Your files never leave the browser."
     />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0d1117" />
@@ -20,25 +20,25 @@
     <meta property="og:title" content="’26 — The Tab" />
     <meta
       property="og:description"
-      content="A private, in-browser year-end recap of your whole AI stack. Time and value over tokens."
+      content="A private, in-browser year-end recap of your whole AI stack. Volume isn't always value."
     />
     <meta property="og:image" content="https://the-tab.christianwagar.workers.dev/og.png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
     <meta
       property="og:image:alt"
-      content="’26 — The Tab. A private, in-browser year-end recap of your whole AI stack."
+      content="’26 — The Tab. Volume isn't always value. A private year-end recap that stays in the browser."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="’26 — The Tab" />
     <meta
       name="twitter:description"
-      content="A private, in-browser year-end recap of your whole AI stack. Time and value over tokens."
+      content="A private, in-browser year-end recap of your whole AI stack. Volume isn't always value."
     />
     <meta name="twitter:image" content="https://the-tab.christianwagar.workers.dev/og.png" />
     <meta
       name="twitter:image:alt"
-      content="’26 — The Tab. A private, in-browser year-end recap of your whole AI stack."
+      content="’26 — The Tab. Volume isn't always value. A private year-end recap that stays in the browser."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -57,6 +57,7 @@
         <section class="hero">
           <p class="kicker">A year-end recap of your whole AI stack</p>
           <h1>Token maxing is the new vanity metric</h1>
+          <p class="tagline">Volume isn't always value.</p>
           <p class="lede">
             The Tab is a free, private recap of how you used AI across every tool you pay for. It
             cuts through token maxing, the habit of bragging about raw token volume. AI is a tool,
@@ -103,77 +104,108 @@
         </section>
 
         <section id="make" class="block">
-          <p class="kicker">Make your Tab</p>
-          <h2>Drop the export. Keep the file.</h2>
+          <p class="kicker">Use my own data</p>
+          <h2>Your year with AI, itemized.</h2>
           <p class="fine">
-            One file or a few. A bad file is skipped. The others still count. Hours are modeled from
-            timestamps. Any savings range is labeled “Modeled, not metered.”
+            One drop zone for every export. A bad file is skipped. The others still count. Hours are
+            modeled from timestamps. Any savings range is labeled “Modeled, not metered.”
           </p>
-          <div class="guides">
-            <details open>
-              <summary>ChatGPT</summary>
+          <div class="source-cards">
+            <article class="source-card">
+              <h3>ChatGPT</h3>
               <ol>
-                <li>Open ChatGPT settings, then Data controls, then Export data.</li>
-                <li>Confirm, and download the ZIP from the email.</li>
-                <li>Drop the ZIP here, or the conversations.json inside it.</li>
+                <li>Sign in, then open Settings, then Data controls.</li>
+                <li>Under Export data, press Export, then Confirm export.</li>
+                <li>
+                  ChatGPT emails you a download link. That can take minutes to hours, and sometimes
+                  a few days. Download the ZIP and drop it below. Leave it zipped.
+                </li>
               </ol>
-              <p>
-                The export is a message tree. The Tab starts at current_node and walks parent links,
-                so a branch you left behind is not counted. It reads create_time, and
-                metadata.model_slug when that field is present. It does not contain tokens or what
-                you paid.
-              </p>
-            </details>
-            <details>
-              <summary>Claude</summary>
+              <a
+                class="go"
+                href="https://chatgpt.com/#settings/DataControls"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Open ChatGPT export</a
+              >
+            </article>
+            <article class="source-card">
+              <h3>Claude</h3>
               <ol>
-                <li>Open Claude settings, then Privacy, then Export data.</li>
-                <li>Download the ZIP from the email.</li>
-                <li>Drop the ZIP, or conversations.json.</li>
+                <li>On a computer, open Settings, then Privacy.</li>
+                <li>Press Export data.</li>
+                <li>
+                  Claude emails a download link. That can take minutes to hours. Open the link while
+                  you are signed in, then drop the ZIP below.
+                </li>
               </ol>
-              <p>
-                Each chat has a uuid, a name, created_at, and chat_messages with a sender and
-                timestamps. There is no model field. The Tab does not guess one.
-              </p>
-            </details>
-            <details>
-              <summary>Cursor</summary>
+              <a
+                class="go"
+                href="https://claude.ai/settings/data-privacy-controls"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Open Claude export</a
+              >
+            </article>
+            <article class="source-card">
+              <h3>Cursor</h3>
               <ol>
-                <li>Open the Cursor dashboard usage page and export CSV.</li>
-                <li>Drop the CSV here.</li>
+                <li>Open the usage page on the Cursor dashboard.</li>
+                <li>Pick the dates you want, then press Export CSV.</li>
+                <li>Drop the CSV below, or paste the text.</li>
               </ol>
-              <p>
-                Columns look like Date, User, Kind, Model, Max Mode, token columns, and Cost. A cost
-                of “-” means that request was included in the plan. The Tab will not reprice it. The
-                CSV has no prompt, so those rows count toward hours, model, and printed cost, not
-                toward finished or abandoned.
-              </p>
-            </details>
-            <details>
-              <summary>Claude Code, optional</summary>
+              <a
+                class="go"
+                href="https://cursor.com/dashboard/usage"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Open Cursor usage</a
+              >
+            </article>
+            <article class="source-card">
+              <h3>Claude Code</h3>
               <ol>
-                <li>On your computer, session logs live in ~/.claude/projects as .jsonl files.</li>
-                <li>Drop a file, or a ZIP of that folder.</li>
+                <li>On your computer, logs are .jsonl files in ~/.claude/projects.</li>
+                <li>If you set CLAUDE_CONFIG_DIR, look in that folder instead.</li>
+                <li>Drop a .jsonl file, or a ZIP of that folder.</li>
               </ol>
-              <p>
-                The Tab reads timestamps, the session, the model, and token counts when a line
-                includes usage. Cache reads are not added. Project paths are ignored. Cost is
-                usually absent, and it is not invented.
-              </p>
-            </details>
+              <a
+                class="go"
+                href="https://code.claude.com/docs/en/sessions"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Where the logs live</a
+              >
+            </article>
           </div>
           <div class="drop" id="tab-drop">
             <p class="drop-title">Drop exports here</p>
-            <p>ZIP, JSON, CSV, or JSONL. They stay on this page.</p>
+            <p>
+              A ChatGPT ZIP, a Claude ZIP, a Cursor CSV, Claude Code .jsonl files, or all of them at
+              once. They stay on this page. Nothing is uploaded.
+            </p>
             <button type="button" class="go" id="tab-browse">Choose files</button>
+            <button type="button" class="text-link" id="tab-paste-toggle">
+              Paste a Cursor CSV
+            </button>
             <input
               id="tab-files"
               type="file"
               multiple
-              accept=".zip,.json,.jsonl,.csv,.txt,application/zip,application/json,text/csv"
+              accept=".zip,.json,.jsonl,.csv,.txt,application/zip,application/json,text/csv,text/plain"
               hidden
             />
+            <div id="tab-paste" class="paste" hidden>
+              <label for="tab-paste-text">Paste the CSV, header row included.</label>
+              <textarea
+                id="tab-paste-text"
+                spellcheck="false"
+                placeholder="Date,Model,Cost"
+              ></textarea>
+              <button type="button" class="go" id="tab-paste-use">Use this CSV</button>
+            </div>
           </div>
+          <ul id="tab-chips" class="chips" aria-label="Detected sources"></ul>
           <fieldset class="plans">
             <legend>Monthly plan price, optional</legend>
             <p>

@@ -7,7 +7,7 @@ This is a static Vite site plus a DOM-free core. Christian Wagar owns the repo. 
 - `src/core` parses exports and computes the recap. It must not import `document`, `window`, DOM types, or anything from `src/ui`.
 - `src/ui` renders cards, reads dropped files, and draws the share PNG.
 - `src/core/assumptions.ts` is the only place for thresholds: session gap, floors, caps, category words, model tiers, re-ask similarity.
-- `src/core/index.ts` is the public surface a future `npx @26w/tab` CLI should import.
+- `src/core/index.ts` is the public surface. `packages/cli` (`tab`, published later as `@26w/tab`) imports it.
 
 ## Rules that are easy to break
 

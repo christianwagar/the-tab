@@ -1,4 +1,5 @@
 import { unzipSync } from "fflate";
+import { eventsFromBundleFile } from "../bundle";
 import type { ParsedExport, ParseIssue, TabEvent } from "../types";
 import { decodeText } from "../text";
 import { parseChatGpt } from "./chatgpt";
@@ -91,6 +92,8 @@ function parseOne(fileName: string, bytes: Uint8Array): ParsedExport {
   if (Array.isArray(data) && data.length === 0) {
     return { events: [], issues: [{ file: fileName, message: "This file has an empty list." }] };
   }
+  const bundled = eventsFromBundleFile(fileName, data);
+  if (bundled) return bundled;
   if (looksLikeChatGpt(data)) return parseChatGpt(fileName, data);
   if (looksLikeClaude(data)) return parseClaude(fileName, data);
   if (looksLikeClaudeCodeJson(data)) {

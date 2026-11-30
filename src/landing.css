@@ -103,6 +103,14 @@ h2 {
   font-size: 18px;
 }
 
+.tagline {
+  margin: -4px 0 16px;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
 .ask {
   list-style: none;
   margin: 28px 0;
@@ -179,27 +187,97 @@ h2 {
   padding: 0;
 }
 
-.guides {
-  border-top: 1px solid var(--line);
-  margin: 24px 0;
+.source-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 22px 0 24px;
 }
-.guides details {
-  border-bottom: 1px solid var(--line);
-  padding: 14px 0;
+
+.source-card {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 16px 18px;
 }
-.guides summary {
-  cursor: pointer;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+
+.source-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  letter-spacing: -0.03em;
 }
-.guides ol {
-  margin: 10px 0;
+
+.source-card ol {
+  margin: 0 0 14px;
   padding-left: 1.2rem;
+  color: var(--muted);
 }
-.guides p,
+
+.source-card .go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
 .plans p {
   color: var(--muted);
   max-width: 68ch;
+}
+
+.drop .text-link {
+  margin-left: 18px;
+}
+
+.paste {
+  margin: 16px auto 0;
+  max-width: 640px;
+  text-align: left;
+}
+
+.paste label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.paste textarea {
+  width: 100%;
+  min-height: 140px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.chips:empty {
+  display: none;
+}
+
+.chips li {
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.chips strong {
+  color: var(--lime);
 }
 
 .drop {
@@ -306,6 +384,12 @@ code {
   font-size: 0.92em;
 }
 
+@media (min-width: 800px) {
+  .source-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 720px) {
   .ask,
   .limit-grid,
@@ -324,5 +408,9 @@ code {
   }
   .foot {
     flex-direction: column;
+  }
+  .drop .text-link {
+    display: inline-block;
+    margin: 12px 0 0;
   }
 }
