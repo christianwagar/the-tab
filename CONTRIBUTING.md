@@ -32,7 +32,7 @@ GitHub Actions runs the format check, the tests, and the build on every pull req
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/core`                | Parsers, metrics, the example story. This folder has no DOM. Do not import `document`, `window`, a DOM type, or anything from `src/ui`.       |
 | `src/core/assumptions.ts` | Every modeled threshold: session gap, floors, caps, category words, model tiers, re-ask similarity. Change a number here, then update a test. |
-| `src/core/index.ts`       | The public surface a future `npx @26w/tab` command should import.                                                                             |
+| `src/core/index.ts`       | The public surface. `packages/cli` imports it. The command is not on npm yet.                                                                 |
 | `src/ui`                  | The page, the story cards, and the share image. This is the only code that touches the page.                                                  |
 | `src/core/*.test.ts`      | Tests. They sit next to the code they cover.                                                                                                  |
 | `src/core/fixtures`       | Tiny synthetic exports. Tests must use these.                                                                                                 |

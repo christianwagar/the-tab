@@ -88,6 +88,7 @@ function welcome(report: TabReport): string {
       <p class="welcome-kicker">Welcome to</p>
       <h1 class="display welcome-title"><em>’26</em> —<br>The Tab</h1>
     </div>
+    <p class="welcome-tag">Volume isn't always value.</p>
     <p class="welcome-sub">Here's your tab. What you spent time on, and what was actually useful.</p>
     <div class="fill">
       <div class="stack-label">Your AI stack</div>

@@ -34,10 +34,11 @@ export function parseCursor(file: string, text: string): ParsedExport {
     headers,
     (header) => header === "model" || header.endsWith(" model"),
   );
-  const costCol = headerIndex(
-    headers,
-    (header) => header === "cost" || header.startsWith("cost ") || header.includes("cost"),
-  );
+  const exactCost = headerIndex(headers, (header) => header === "cost");
+  const costCol =
+    exactCost >= 0
+      ? exactCost
+      : headerIndex(headers, (header) => header.startsWith("cost ") || header.includes("cost"));
   const maxCol = headerIndex(headers, (header) => header.includes("max mode"));
   const kindCol = headerIndex(headers, (header) => header === "kind" || header === "type");
   const totalCol = headerIndex(

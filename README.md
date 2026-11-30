@@ -2,7 +2,7 @@
 
 <img src="docs/banner.png" alt="’26 — The Tab. Time and value over tokens." width="100%">
 
-A private, in-browser year-end recap of your whole AI stack. Time and value over tokens.
+A private, in-browser year-end recap of your whole AI stack. Volume isn't always value. Time is the headline.
 
 [![CI](https://github.com/christianwagar/the-tab/actions/workflows/ci.yml/badge.svg)](https://github.com/christianwagar/the-tab/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/github/license/christianwagar/the-tab?style=flat&label=license&labelColor=0d1117&color=c2e66b)](LICENSE)
@@ -10,6 +10,10 @@ A private, in-browser year-end recap of your whole AI stack. Time and value over
 [![privacy: in-browser](https://img.shields.io/badge/privacy-in--browser-22a884?style=flat&labelColor=0d1117)](#privacy)
 
 **[Try it](https://the-tab.christianwagar.workers.dev).** Drop an export, or play the example. The example is labeled example data. Your own tab is built from files you drop on the page.
+
+## About
+
+The Tab is a side project by [Christian Wagar](https://github.com/christianwagar). Volume isn't always value: a big token count tells you how much you used AI, not what it did for you. The Tab should be simple enough for a teenager to read and deep enough for a CEO to use. It's free, MIT licensed, and runs entirely in your browser.
 
 ## See the story
 
@@ -76,7 +80,66 @@ A file the parser does not recognize is reported and skipped. The other files st
 | Cursor      | The usage CSV from the dashboard                         | Date, model, token columns, and cost when the cell is a number                                       | The prompt. A cost of `-` is included usage and stays unpriced. Rows are not scored as finished or simple. |
 | Claude Code | A `.jsonl` session log, or a ZIP of `~/.claude/projects` | Time, session, model, and tokens when a line includes usage                                          | Cost, usually. It is not invented. Project paths are ignored. Cache reads are not added.                   |
 
-The steps to download each export are on the page, under Make your Tab.
+## How to get your data
+
+The page walks through the same steps, one card per source, under Use my own data. Each card has a button that opens the real export or usage page. ChatGPT and Claude do not download on the spot. They email a link, and that can take minutes to hours. ChatGPT sometimes takes a few days. Drop the ZIP they send. You do not have to unzip it.
+
+### ChatGPT
+
+1. Sign in, then open [Settings, then Data controls](https://chatgpt.com/#settings/DataControls).
+2. Under Export data, press Export, then Confirm export.
+3. Wait for the email or text, download the ZIP, and drop it on the page.
+
+The export is a message tree. The Tab starts at `current_node` and walks parent links, so a branch you left behind is not counted. It reads `create_time`, and `metadata.model_slug` when that field is present. The file does not include token totals or what you paid.
+
+### Claude
+
+1. On a computer, open [Settings, then Privacy](https://claude.ai/settings/data-privacy-controls).
+2. Press Export data.
+3. Wait for the email, open the link while you are signed in, and drop the ZIP on the page.
+
+Each chat has a uuid, a name, `created_at`, and `chat_messages` with a sender and timestamps. There is no model field. The Tab does not guess one.
+
+### Cursor
+
+1. Open the [Cursor usage page](https://cursor.com/dashboard/usage).
+2. Pick the dates you want, then press Export CSV.
+3. Drop the CSV on the page, or paste the text into the box under the drop zone.
+
+Columns look like Date, User, Kind, Model, Max Mode, token columns, and Cost. A cost of `-` means that request was included in the plan. The Tab will not reprice it at a list rate. The CSV has no prompt, so those rows count toward hours, model, and printed cost. They are not scored as finished or simple.
+
+### Claude Code
+
+Session logs live in `~/.claude/projects` as `.jsonl` files. If `CLAUDE_CONFIG_DIR` is set, they live under that folder instead. Drop a file, or a ZIP of the projects folder. The same files are what `tab` reads from a terminal. See [where the logs live](https://code.claude.com/docs/en/sessions).
+
+The Tab reads timestamps, the session, the model, and token counts when a line includes usage. Cache reads are not added. Project paths are ignored. Cost is usually absent, and it is not invented.
+
+One drop zone takes all of those files at once. The page names what it found, with a count, before the story plays. A file it does not recognize is skipped. The others still count.
+
+## The `tab` command
+
+`packages/cli` is the `tab` command. The published name is `@26w/tab`. It is not on npm yet. It imports `src/core`, finds Claude Code logs on this machine, prints a short recap, and can open the live page with the year in the address fragment (`#data=`). Browsers do not send that fragment to the server. If the year is too big for a link, it writes a JSON file you can drop on the page.
+
+Cursor usage is not a local log. Pass the CSV you exported. Codex rollout files use a different shape, so this version does not scan `~/.codex`.
+
+```bash
+npm run build:cli
+node packages/cli/dist/tab.js
+node packages/cli/dist/tab.js usage.csv --out tab-import.json
+node packages/cli/dist/tab.js --open
+```
+
+### Publish it later
+
+Do this when you want `npx @26w/tab` to work for other people. Do not publish it as part of a normal site change.
+
+1. `npm run build:cli` from the repo root. That writes `packages/cli/dist/tab.js`.
+2. In `packages/cli/package.json`, remove `"private": true`.
+3. Check that `name` is `@26w/tab` and `bin.tab` is `./dist/tab.js`.
+4. Log in to the npm account that owns the `@26w` scope.
+5. From `packages/cli`, run `npm publish --access public`.
+
+After that, `npx @26w/tab` runs the same command. The site package at the repo root stays private.
 
 ## Privacy
 
@@ -127,7 +190,7 @@ That runs `wrangler deploy`. You need to be logged in to the Cloudflare account 
 
 ## Roadmap
 
-- An `npx @26w/tab` command, so the same core can read local agent logs from the terminal. `src/core` stays free of the page so that command can import it.
+- Publish `packages/cli` as `npx @26w/tab` when the command is ready for other people. The steps are under [Publish it later](#publish-it-later).
 - A team view for a lead or a CEO: the same four questions across a group, still without a server that stores the chats.
 
 ## Project shape
@@ -137,6 +200,8 @@ That runs `wrangler deploy`. You need to be logged in to the Cloudflare account 
 | `src/core`           | Parsers, metrics, assumptions, and the example story. No DOM.                 |
 | `src/core/*.test.ts` | Tests, next to the code they cover. Synthetic fixtures only.                  |
 | `src/ui`             | The page, the story cards, file drop, and the share image.                    |
+| `src/styles`         | Shared colors, the landing page, and the story.                               |
+| `packages/cli`       | The `tab` command. Not published. It imports `src/core`.                      |
 | `src/core/fixtures`  | Tiny fake exports used by the tests. No real chats.                           |
 | `docs`               | The banner and the screenshots in this readme.                                |
 | `.github`            | CI, issue templates, the pull request template, and the social preview image. |

@@ -45,6 +45,45 @@ describe("Claude export", () => {
     expect(bug).toHaveLength(1);
     expect(bug[0]?.prompt).toContain("TypeScript");
   });
+
+  it("prefers content text blocks and still reads a plain text field", () => {
+    const both = [
+      {
+        uuid: "both",
+        name: "Both fields",
+        created_at: "2026-02-04T15:00:00.000Z",
+        chat_messages: [
+          {
+            sender: "human",
+            created_at: "2026-02-04T15:00:00.000Z",
+            text: "Real ask\nThis block is not supported on your current device yet.",
+            content: [
+              { type: "text", text: "Real ask" },
+              { type: "thinking", thinking: "hidden" },
+            ],
+          },
+        ],
+      },
+      {
+        uuid: "plain",
+        name: "Plain text only",
+        created_at: "2026-02-04T16:00:00.000Z",
+        chat_messages: [
+          {
+            sender: "human",
+            created_at: "2026-02-04T16:00:00.000Z",
+            text: "Only the text field",
+          },
+        ],
+      },
+    ];
+    const parsed = parseExport("both.json", new TextEncoder().encode(JSON.stringify(both)));
+    const prompts = parsed.events.map((event) => event.prompt);
+    expect(prompts[0]).toBe("Real ask");
+    expect(prompts.join(" ")).not.toContain("not supported");
+    expect(prompts.join(" ")).not.toContain("hidden");
+    expect(parsed.events[1]?.prompt).toBe("Only the text field");
+  });
 });
 
 describe("Cursor CSV", () => {
@@ -74,6 +113,23 @@ describe("Cursor CSV", () => {
     expect(parsed.events[0]?.tokens).toBe(15);
     expect(parsed.events[0]?.modelTier).toBe("fast");
     expect(parsed.events[0]?.costUsd).toBeNull();
+  });
+
+  it("reads a date-only cell and treats Included as unpriced, even beside Cost to you", () => {
+    expect(readCost("Included")).toEqual({ costUsd: null, costBasis: "included" });
+    const csv = [
+      "Date,Kind,Model,Total Tokens,Cost,Cost to you",
+      "2026-01-15,chat,claude-4.5-sonnet,100,Included,$0",
+      "2026-01-15 15:04:05,chat,gpt-5,10,1.25,$1.25",
+    ].join("\n");
+    const parsed = parseExport("usage-included.csv", new TextEncoder().encode(csv));
+    expect(parsed.issues).toEqual([]);
+    expect(parsed.events).toHaveLength(2);
+    expect(parsed.events[0]?.costBasis).toBe("included");
+    expect(parsed.events[0]?.costUsd).toBeNull();
+    expect(parsed.events[0]?.timestamp.startsWith("2026-01-15")).toBe(true);
+    expect(parsed.events[1]?.costUsd).toBe(1.25);
+    expect(parsed.events[1]?.costBasis).toBe("metered");
   });
 
   it("parses a quoted comma and treats a dash as included", () => {

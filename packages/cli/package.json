@@ -1,0 +1,23 @@
+{
+  "name": "@26w/tab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read local AI logs and open your Tab. Volume isn't always value. Nothing is uploaded.",
+  "type": "module",
+  "bin": {
+    "tab": "./dist/tab.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "author": "Christian Wagar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/christianwagar/the-tab.git",
+    "directory": "packages/cli"
+  }
+}
