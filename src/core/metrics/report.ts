@@ -1,8 +1,10 @@
 import { assumptions, type Assumptions } from "../assumptions";
 import {
+  countOf,
   dayKey,
   daysInYear,
-  formatHours,
+  durationParts,
+  formatDuration,
   formatTokens,
   formatUsd,
   localDayKeyFromDate,
@@ -11,6 +13,7 @@ import {
   monthShort,
   percentShares,
   prettyDate,
+  shortDuration,
 } from "../format";
 import type {
   CardId,
@@ -131,8 +134,10 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
     0,
   );
   const split = trend.from ?? 6;
-  const earlyHours = round1(monthlyHours.slice(0, split).reduce((sum, value) => sum + value, 0));
-  const lateHours = round1(monthlyHours.slice(split).reduce((sum, value) => sum + value, 0));
+  const earlyHours = roundHours(
+    monthlyHours.slice(0, split).reduce((sum, value) => sum + value, 0),
+  );
+  const lateHours = roundHours(monthlyHours.slice(split).reduce((sum, value) => sum + value, 0));
 
   const modelNote = modelNoteFor(sources, models);
   const topModel = models[0]?.name ?? "No model named";
@@ -142,7 +147,7 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
   const base: Omit<TabReport, "deep"> = {
     example: options.example ?? false,
     year,
-    hours: round1(hours),
+    hours: roundHours(hours),
     hoursNote,
     tools,
     walk,
@@ -153,7 +158,7 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
       unit: chatNoun,
       detail:
         busiestDay && busiestDay.count > 0
-          ? `${prettyDate(busiestDay.date)} · ${busiestDay.count} ${chatNoun}`
+          ? `${prettyDate(busiestDay.date)} · ${countOf(busiestDay.count, chatNoun)}`
           : "No active day",
     },
     longestStreak: {
@@ -188,9 +193,9 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
       earlyHours,
       lateLabel: `${monthShort(split)} to ${monthShort(11)}`,
       lateHours,
-      monthlyAvg: round1(hours / 12),
+      monthlyAvg: roundHours(hours / 12),
       peakLabel: monthLong(peakIndex),
-      peakHours: round1(monthlyHours[peakIndex] ?? 0),
+      peakHours: roundHours(monthlyHours[peakIndex] ?? 0),
       lineNote:
         trend.from != null
           ? `Solid line: average from ${monthLong(trend.from)} through December. Dashed line: full-year monthly average.`
@@ -217,13 +222,13 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
     right,
     suggestions,
     share: {
-      hours: formatHours(hours),
+      hours: durationParts(hours).value,
       personality: personality.name,
       perOutcome: sharePerOutcome,
       topModel,
       tools: tools.slice(0, 4).map((tool) => ({
         name: tool.name,
-        hours: `${formatHours(tool.hours)}h`,
+        hours: shortDuration(tool.hours),
         mark: tool.mark,
       })),
       foot: "On this device · The Tab",
@@ -672,7 +677,7 @@ function deepSheets(
 ): Record<CardId, DeepSheet> {
   const tokenFn = report.tokensFootnote ?? "";
   const toolRows = report.tools.map(
-    (tool) => [tool.name, `${formatHours(tool.hours)} hours`] as [string, string],
+    (tool) => [tool.name, formatDuration(tool.hours)] as [string, string],
   );
   return {
     welcome: {
@@ -691,13 +696,13 @@ function deepSheets(
     },
     hours: {
       q: "How to think about consumption",
-      title: `${formatHours(report.hours)} hours, unpacked`,
+      title: `${cap(formatDuration(report.hours))}, unpacked`,
       rows: [
         ...toolRows,
         ["Average day", `${report.avgMinutesPerDay} minutes`],
         ["Active days", `${report.activeDays} of ${report.daysInYear}`],
       ],
-      note: `${report.hoursNote} Walking math: ${formatHours(report.hours)} hours × ${config.walkingMph} mph is about ${Math.round(report.walk.miles)} miles on the ${report.walk.totalMiles.toLocaleString("en-US")}-mile walk from New York to Miami.`,
+      note: `${report.hoursNote} Walking math: ${formatDuration(report.hours)} at ${config.walkingMph} mph is ${report.walk.miles < 1 ? "" : "about "}${report.walk.milesLabel.toLowerCase()} on the ${report.walk.totalMiles.toLocaleString("en-US")}-mile walk from New York to Miami.`,
       fn: tokenFn,
     },
     activity: {
@@ -708,13 +713,13 @@ function deepSheets(
         [
           "Longest streak",
           report.longestStreak.days > 0
-            ? `${report.longestStreak.detail} (${report.longestStreak.days} days)`
+            ? `${report.longestStreak.detail} (${countOf(report.longestStreak.days, "days")})`
             : "None",
         ],
         [
           "Current streak",
           report.currentStreak.days > 0
-            ? `${report.currentStreak.detail} (${report.currentStreak.days} days)`
+            ? `${report.currentStreak.detail} (${countOf(report.currentStreak.days, "days")})`
             : "None",
         ],
         ["Active days", String(report.activeDays)],
@@ -727,12 +732,12 @@ function deepSheets(
       q: "Consumption over time",
       title: "The year, by month",
       rows: [
-        [report.trendDetail.earlyLabel, `${formatHours(report.trendDetail.earlyHours)} hours`],
-        [report.trendDetail.lateLabel, `${formatHours(report.trendDetail.lateHours)} hours`],
-        ["Monthly average", `${formatHours(report.trendDetail.monthlyAvg)} hours`],
+        [report.trendDetail.earlyLabel, formatDuration(report.trendDetail.earlyHours)],
+        [report.trendDetail.lateLabel, formatDuration(report.trendDetail.lateHours)],
+        ["Monthly average", formatDuration(report.trendDetail.monthlyAvg)],
         [
           "Peak month",
-          `${report.trendDetail.peakLabel}, ${formatHours(report.trendDetail.peakHours)} hours`,
+          `${report.trendDetail.peakLabel}, ${formatDuration(report.trendDetail.peakHours)}`,
         ],
       ],
       note: report.trendDetail.lineNote,
@@ -743,7 +748,7 @@ function deepSheets(
       title: `${report.personality.name}, in numbers`,
       rows: report.categories.map((category) => [
         category.label,
-        `${category.count} ${report.chatNoun} · ${category.pct}%`,
+        `${countOf(category.count, report.chatNoun)} · ${category.pct}%`,
       ]),
       note: "Personality is the top use case, named. It is not a compliment. Categories are keyword guesses on the title and the first message you sent.",
       fn: "",
@@ -756,7 +761,7 @@ function deepSheets(
             (model) =>
               [
                 model.name,
-                `${formatHours(model.hours)} hours${model.tokens ? ` · ${formatTokens(model.tokens)} tokens` : ""}`,
+                `${formatDuration(model.hours)}${model.tokens ? ` · ${formatTokens(model.tokens)} tokens` : ""}`,
               ] as [string, string],
           )
         : [["Models", "None named in this export"]],
@@ -824,6 +829,11 @@ function deepSheets(
 
 function cap(value: string): string {
   return value.slice(0, 1).toUpperCase() + value.slice(1);
+}
+
+/** Tenths of an hour, or whole minutes under an hour so a short year never rounds to 0. */
+function roundHours(value: number): number {
+  return value > 0 && value < 1 ? Math.round(value * 60) / 60 : round1(value);
 }
 
 function round1(value: number): number {

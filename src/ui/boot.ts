@@ -1,7 +1,7 @@
 import { buildReport } from "../core/metrics/report";
 import { parseExports } from "../core/parse/index";
 import type { PlanPrices, SourceId, TabEvent } from "../core/types";
-import { formatHours } from "../core/format";
+import { formatDuration } from "../core/format";
 import { exampleReport } from "../core/example";
 import { closeStory, openStory } from "./player";
 
@@ -87,7 +87,7 @@ function paintStatus(issues: { file: string; message: string }[] = []): void {
     return;
   }
   const preview = buildReport(events, { plans: readPlans() });
-  status.textContent = `${events.length.toLocaleString("en-US")} events from this device. ${preview.year} is the year on the tab, with ${formatHours(preview.hours)} modeled hours.`;
+  status.textContent = `${events.length.toLocaleString("en-US")} events from this device. ${preview.year} is the year on the tab, with ${formatDuration(preview.hours)} modeled.`;
 }
 
 function readPlans(): PlanPrices {
