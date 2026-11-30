@@ -1,0 +1,82 @@
+[
+  {
+    "id": "conv-email",
+    "title": "Rewrite the launch email",
+    "create_time": 1768500000,
+    "current_node": "n3",
+    "mapping": {
+      "n0": { "id": "n0", "parent": null, "children": ["n1"], "message": null },
+      "n1": {
+        "id": "n1",
+        "parent": "n0",
+        "children": ["n2"],
+        "message": {
+          "author": { "role": "user" },
+          "create_time": 1768500001,
+          "content": { "content_type": "text", "parts": ["Please rewrite this email to sound warmer"] },
+          "metadata": {}
+        }
+      },
+      "n2": {
+        "id": "n2",
+        "parent": "n1",
+        "children": ["n3", "nSide"],
+        "message": {
+          "author": { "role": "assistant" },
+          "create_time": 1768500010,
+          "content": { "content_type": "text", "parts": ["Here is a warmer version."] },
+          "metadata": { "model_slug": "gpt-5" }
+        }
+      },
+      "n3": {
+        "id": "n3",
+        "parent": "n2",
+        "children": [],
+        "message": {
+          "author": { "role": "user" },
+          "create_time": 1768500400,
+          "content": { "content_type": "text", "parts": [{ "text": "Shorter please" }] },
+          "metadata": {}
+        }
+      },
+      "nSide": {
+        "id": "nSide",
+        "parent": "n2",
+        "children": [],
+        "message": {
+          "author": { "role": "assistant" },
+          "create_time": 1768500020,
+          "content": { "content_type": "text", "parts": ["SIDE BRANCH SHOULD BE IGNORED"] },
+          "metadata": { "model_slug": "gpt-4o-mini" }
+        }
+      }
+    }
+  },
+  {
+    "conversation_id": "conv-abandoned",
+    "title": "Hi",
+    "create_time": "2026-01-16T15:00:00.000Z",
+    "current_node": "a2",
+    "mapping": {
+      "a1": {
+        "id": "a1",
+        "parent": null,
+        "message": {
+          "author": { "role": "user" },
+          "create_time": "2026-01-16T15:00:00.000Z",
+          "content": { "content_type": "text", "parts": ["Hello there"] }
+        }
+      },
+      "a2": {
+        "id": "a2",
+        "parent": "a1",
+        "message": {
+          "author": { "role": "assistant" },
+          "create_time": "2026-01-16T15:00:08.000Z",
+          "content": { "content_type": "text", "parts": ["Hello."] },
+          "metadata": { "model_slug": "gpt-4o" }
+        }
+      }
+    }
+  }
+]

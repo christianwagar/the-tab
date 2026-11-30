@@ -1,0 +1,5 @@
+{"type":"user","timestamp":"2026-04-04T15:00:00.000Z","sessionId":"s1","cwd":"/secret/project","message":{"role":"user","content":"Refactor the billing function"}}
+{"type":"assistant","timestamp":"2026-04-04T15:00:30.000Z","sessionId":"s1","message":{"role":"assistant","model":"claude-sonnet-4-5","content":[{"type":"text","text":"Done"}],"usage":{"input_tokens":1000,"output_tokens":200,"cache_read_input_tokens":5000}}}
+{"type":"system","subtype":"hook","timestamp":"2026-04-04T15:00:31.000Z"}
+{"type":"user","timestamp":"2026-04-04T15:02:00.000Z","sessionId":"s1","message":{"role":"user","content":[{"type":"text","text":"Add a unit test"}]}}
+{"this is not json"

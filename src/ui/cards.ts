@@ -1,0 +1,497 @@
+import { esc, formatHours, localDayKeyFromDate, monthLetter, monthShort } from "../core/format";
+import type { CardId, DayCount, TabReport } from "../core/types";
+import { markHtml } from "./marks";
+
+export const CARD_ORDER: CardId[] = [
+  "welcome",
+  "hours",
+  "activity",
+  "trend",
+  "persona",
+  "models",
+  "value",
+  "right",
+  "next",
+  "share",
+];
+
+export const CARD_CAPS = [
+  "01 Welcome",
+  "02 Hours + walk",
+  "03 Daily activity",
+  "04 Monthly trend",
+  "05 AI personality",
+  "06 Top models",
+  "07 Value check",
+  "08 Right model",
+  "09 Next year",
+  "10 Share card",
+];
+
+const VIRIDIS = ["#440154", "#414487", "#2a788e", "#22a884", "#7ad151", "#c2e66b", "#d9f0a3"];
+
+export function cardArticle(report: TabReport, id: CardId, active: boolean): string {
+  return `<article class="card${active ? " on" : ""}" data-card="${id}">${exampleTag(report)}${cardBody(report, id)}</article>`;
+}
+
+function exampleTag(report: TabReport): string {
+  if (!report.example) return "";
+  return `<div class="example-tag">Example data</div>`;
+}
+
+function cardBody(report: TabReport, id: CardId): string {
+  switch (id) {
+    case "welcome":
+      return welcome(report);
+    case "hours":
+      return hours(report);
+    case "activity":
+      return activity(report);
+    case "trend":
+      return trend(report);
+    case "persona":
+      return persona(report);
+    case "models":
+      return models(report);
+    case "value":
+      return value(report);
+    case "right":
+      return right(report);
+    case "next":
+      return next(report);
+    case "share":
+      return share(report);
+  }
+}
+
+function welcome(report: TabReport): string {
+  const max = Math.max(...report.tools.map((tool) => tool.hours), 1);
+  const rows = report.tools.length
+    ? report.tools
+        .map(
+          (tool) => `<div class="stack-row panel">${markHtml(tool.mark)}<div class="name">${esc(tool.name)}</div><div class="hrs">${esc(formatHours(tool.hours))} hours</div><div class="meter"><span style="width:${Math.round((tool.hours / max) * 100)}%;background:${tool.color}"></span></div></div>`,
+        )
+        .join("")
+    : `<p class="fine">No tools in this file yet.</p>`;
+  return `<div class="card-body">
+    <div>
+      <p class="welcome-kicker">Welcome to</p>
+      <h1 class="display welcome-title"><em>’26</em> —<br>The Tab</h1>
+    </div>
+    <p class="welcome-sub">Here's your tab. What you spent time on, and what was actually useful.</p>
+    <div class="fill">
+      <div class="stack-label">Your AI stack</div>
+      <div class="stack-rows">${rows}</div>
+    </div>
+  </div>`;
+}
+
+function hours(report: TabReport): string {
+  return `<div class="card-body">
+    <div>
+      <p class="eyebrow">Your year with AI</p>
+      <div class="display hours-num">${esc(formatHours(report.hours))}</div>
+      <div class="hours-unit">hours with AI</div>
+    </div>
+    <div class="fill"><div class="panel route-panel">${routeMap(report)}</div></div>
+    <div class="walk">
+      <p>${esc(report.walk.sentence)}</p>
+      <p class="pin">${esc(report.walk.pin)}</p>
+    </div>
+  </div>`;
+}
+
+function activity(report: TabReport): string {
+  const max = Math.max(...report.tools.map((tool) => tool.hours), 1);
+  const bars = report.tools
+    .map(
+      (tool) => `<div class="tool-row">${markHtml(tool.mark)}<div class="tn">${esc(tool.name)}</div><div class="meter"><span style="width:${Math.round((tool.hours / max) * 100)}%;background:${tool.color}"></span></div><div class="th">${esc(formatHours(tool.hours))}h</div></div>`,
+    )
+    .join("");
+  return `<div class="card-body">
+    <div>
+      <p class="eyebrow">Day by day</p>
+      <h2 class="display activity-title">${report.chats.toLocaleString("en-US")} ${esc(report.chatNoun)}<br><span>in ${report.year}</span></h2>
+    </div>
+    ${heatmap(report)}
+    <div class="stat-row">
+      <div class="stat panel"><div class="k">Busiest day</div><div class="v">${report.busiest.count}</div><div class="u">${esc(report.busiest.unit)}</div></div>
+      <div class="stat panel"><div class="k">Longest streak</div><div class="v">${report.longestStreak.days}</div><div class="u">days</div></div>
+      <div class="stat panel"><div class="k">Current streak</div><div class="v">${report.currentStreak.days}</div><div class="u">days</div></div>
+    </div>
+    <div class="fill">${bars ? `<div class="tool-bars panel">${bars}</div>` : ""}</div>
+  </div>`;
+}
+
+function trend(report: TabReport): string {
+  return `<div class="card-body">
+    <div>
+      <p class="eyebrow">Your ${report.year}</p>
+      <div class="display trend-hero">${report.avgMinutesPerDay} min<small>average, each day of the year</small></div>
+    </div>
+    <div class="seg" role="group" aria-label="Year view">
+      <button type="button" disabled>D</button>
+      <button type="button" disabled>W</button>
+      <button type="button" disabled>M</button>
+      <button type="button" disabled>6M</button>
+      <button type="button" class="on" disabled>Y</button>
+    </div>
+    <div class="chart-card panel fill">${monthlyChart(report)}</div>
+    <div class="pill"><span class="dot"></span> ${esc(report.trendLabel)}</div>
+  </div>`;
+}
+
+function persona(report: TabReport): string {
+  const rows = report.categories
+    .map(
+      (category) => `<div class="mix-row"><i class="swatch" style="background:${category.color}"></i><span class="lab">${esc(category.label)}</span><span class="pct">${category.pct}%</span></div>`,
+    )
+    .join("");
+  const bar = report.categories.map((category) => `<i style="width:${category.pct}%;background:${category.color}"></i>`).join("");
+  const top = report.categories[0];
+  return `<div class="card-body">
+    <div>
+      <p class="eyebrow">Your AI personality</p>
+      <div class="display persona-name">${esc(report.personality.name)}</div>
+      <p class="lede">${esc(report.personality.lede)}</p>
+    </div>
+    <div class="fill">
+      <div class="donut-wrap">
+        ${donut(report, top?.pct ?? 0, top?.label ?? "")}
+        <div class="mix">${rows || `<p class="fine">No categories yet.</p>`}</div>
+        <div class="mix-bar" aria-hidden="true">${bar}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function models(report: TabReport): string {
+  const top = report.models[0]?.hours || 1;
+  const list = report.models.length
+    ? report.models
+        .map((model, index) => {
+          const color = VIRIDIS[VIRIDIS.length - 1 - index] ?? "#2a788e";
+          return `<div class="model panel${index === 0 ? " one" : ""}">${markHtml(model.mark)}<div class="who"><div class="rank">#${index + 1}</div><div class="name">${esc(model.name)}</div></div><div class="hrs">${esc(formatHours(model.hours))}<span>hours</span></div><div class="bar meter"><span style="width:${Math.round((model.hours / top) * 100)}%;background:${color}"></span></div></div>`;
+        })
+        .join("")
+    : `<div class="panel quote">${esc(report.modelNote)}</div>`;
+  return `<div class="card-body">
+    <div>
+      <p class="eyebrow">Top models</p>
+      <p class="fine">${esc(report.modelNote)}</p>
+    </div>
+    <div class="model-list fill">${list}</div>
+  </div>`;
+}
+
+function value(report: TabReport): string {
+  if (!report.funnel.available) {
+    return `<div class="card-body">
+      <div>
+        <p class="eyebrow">The value check</p>
+        <p class="lede">No conversations to score.</p>
+      </div>
+      <div class="panel quote">A usage CSV can show hours and a printed cost. It cannot show whether a chat finished. ${esc(report.costNote)}</div>
+      <div class="cost-box panel"><div class="n">${report.totalSpendLabel ? esc(report.totalSpendLabel) : "n/a"}</div><div class="l">${report.totalSpendLabel ? "in the files and plan prices" : "no cost to show"}</div></div>
+    </div>`;
+  }
+  const started = report.funnel.started || 1;
+  const finW = Math.round((report.funnel.finished / started) * 100);
+  const useW = Math.round((report.funnel.useful / started) * 100);
+  return `<div class="card-body">
+    <div>
+      <p class="eyebrow">The value check</p>
+      <p class="lede">Not every chat paid off.</p>
+    </div>
+    <div class="split">
+      <div class="box panel"><div class="n" style="color:#c2e66b">${report.funnel.finishedPct}<em>%</em></div><div class="l">finished</div></div>
+      <div class="box panel"><div class="n" style="color:#8b7aa8">${report.funnel.abandonedPct}<em>%</em></div><div class="l">abandoned</div></div>
+    </div>
+    <div class="split-bar" aria-hidden="true"><div class="fin" style="width:${report.funnel.finishedPct}%"></div><div class="ab" style="width:${report.funnel.abandonedPct}%"></div></div>
+    <p class="fine">${report.funnel.reaskPct}% of ${esc(report.chatNoun)} were a re-ask. You had to try again.</p>
+    <div class="funnel panel">
+      <div class="funnel-row"><div class="fl">Started</div><div class="funnel-bar"><i style="width:100%;background:#414487"></i></div><div class="fn">${report.funnel.started.toLocaleString("en-US")}</div></div>
+      <div class="funnel-row"><div class="fl">Finished</div><div class="funnel-bar"><i style="width:${finW}%;background:#22a884"></i></div><div class="fn">${report.funnel.finished.toLocaleString("en-US")}</div></div>
+      <div class="funnel-row"><div class="fl">Useful</div><div class="funnel-bar"><i style="width:${useW}%;background:#d9f0a3"></i></div><div class="fn">${report.funnel.useful.toLocaleString("en-US")}</div></div>
+    </div>
+    <div class="cost-box panel">
+      <div class="n">${report.costPerUseful ? esc(report.costPerUseful) : "n/a"}</div>
+      <div class="l">${report.costPerUseful ? "per useful outcome" : "add a plan price to see cost"}</div>
+    </div>
+  </div>`;
+}
+
+function right(report: TabReport): string {
+  if (!report.right.available) {
+    return `<div class="card-body">
+      <div>
+        <p class="eyebrow">The right model for the job</p>
+        <p class="lede">No premium model was named.</p>
+      </div>
+      <div class="panel quote">${esc(report.right.quote)}</div>
+    </div>`;
+  }
+  const simple = Math.max(0, Math.min(100, report.right.pct));
+  const savings = report.right.savings
+    ? `<div class="saved panel">
+        <div class="n">${esc(report.right.savings)}</div>
+        <div class="l">back if you right-size those simple tasks</div>
+        <p class="fine">${esc(report.right.savingsNote)}</p>
+        <div class="saved-row"><div class="lab">Now</div><div class="meter"><span style="width:100%;background:#c2e66b"></span></div><div class="val">${esc(report.right.nowLabel ?? "")}</div></div>
+        <div class="saved-row"><div class="lab">Right-sized</div><div class="meter"><span style="width:12%;background:#2a788e"></span></div><div class="val">${esc(report.right.rightSizedLabel ?? "")}</div></div>
+      </div>`
+    : `<p class="fine">No dollar savings to show. That range appears only when a file lists a real premium cost on a simple chat. ${esc(report.right.savingsNote)}</p>`;
+  return `<div class="card-body">
+    <div>
+      <p class="eyebrow">The right model for the job</p>
+      <div class="display right-num">${report.right.pct}%</div>
+      <p class="lede">${esc(report.right.lede)}</p>
+    </div>
+    <div class="right-visuals fill">
+      <div class="spend-split panel">
+        <div class="cap">${esc(report.right.premiumLabel)}</div>
+        <div class="spend-track"><div class="simple" style="width:${simple}%"></div><div class="other" style="width:${100 - simple}%"></div></div>
+        <div class="spend-legend"><span>${esc(report.right.simpleLabel)}</span><span>${esc(report.right.hardLabel)}</span></div>
+      </div>
+      <p class="quote panel">${esc(report.right.quote)}</p>
+      ${savings}
+    </div>
+  </div>`;
+}
+
+function next(report: TabReport): string {
+  const tips = report.suggestions
+    .map(
+      (tip) => `<div class="tip panel">${markHtml(tip.mark)}<div><div class="t">${esc(tip.title)}</div><div class="d">${esc(tip.body)}</div></div></div>`,
+    )
+    .join("");
+  return `<div class="card-body">
+    <div>
+      <p class="eyebrow">A few things to try</p>
+      <h2 class="display next-title">Next year,<br>try this</h2>
+    </div>
+    <div class="tips fill">${tips}</div>
+  </div>`;
+}
+
+function share(report: TabReport): string {
+  const tools = report.share.tools
+    .map(
+      (tool) => `<div class="item">${markHtml(tool.mark)}<span>${esc(tool.name)}</span><span class="hrs">${esc(tool.hours)}</span></div>`,
+    )
+    .join("");
+  return `<div class="card-body share-body">
+    <div class="display share-title"><em>’26</em> —<br>The Tab</div>
+    <ul class="share-stats">
+      <li><span>Hours with AI</span><strong>${esc(report.share.hours)}</strong></li>
+      <li><span>Personality</span><strong>${esc(report.share.personality)}</strong></li>
+      <li><span>Per useful outcome</span><strong>${esc(report.share.perOutcome)}</strong></li>
+      <li><span>Most-used model</span><strong>${esc(report.share.topModel)}</strong></li>
+    </ul>
+    <div>
+      <div class="stack-label">Time by tool</div>
+      <div class="share-stack panel">${tools}</div>
+    </div>
+    <p class="share-ready">Your tab is ready</p>
+    <div class="share-actions">
+      <button type="button" class="primary" data-share="download">Close out your tab</button>
+      <button type="button" class="ghost" data-share="share">Share card</button>
+    </div>
+    <p class="share-foot">${esc(report.share.foot)}</p>
+  </div>`;
+}
+
+function routeMap(report: TabReport): string {
+  const point = pointOnRoute(report.walk.fraction);
+  const showYou = report.walk.fraction >= 0.12 && report.walk.fraction < 0.98;
+  const labelLeft = point.x > 120;
+  const youX = labelLeft ? point.x - 10 : point.x + 12;
+  const anchor = labelLeft ? "end" : "start";
+  const youText = showYou
+    ? `<text x="${youX.toFixed(1)}" y="${(point.y - 10).toFixed(1)}" text-anchor="${anchor}" fill="#d9f0a3" font-size="12" font-weight="700">${esc(report.walk.youLabel)}</text>
+    <text x="${youX.toFixed(1)}" y="${(point.y + 6).toFixed(1)}" text-anchor="${anchor}" fill="#8b949e" font-size="10" font-weight="600">${esc(report.walk.milesLabel)}</text>`
+    : "";
+  return `<svg class="route-map" viewBox="0 0 320 280" role="img" aria-label="${esc(report.walk.sentence)}">
+    <defs>
+      <linearGradient id="routeGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#440154"/>
+        <stop offset="0.5" stop-color="#2a788e"/>
+        <stop offset="1" stop-color="#c2e66b"/>
+      </linearGradient>
+    </defs>
+    <path d="M 52 36 C 88 72, 118 118, 152 152 C 188 190, 228 228, 258 248" fill="none" stroke="#30363d" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 52 36 C 88 72, 118 118, 152 152 C 188 190, 228 228, 258 248" fill="none" stroke="url(#routeGrad)" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(2, report.walk.fraction * 100)} 100"/>
+    <circle cx="52" cy="36" r="5" fill="#8b949e"/>
+    <circle cx="258" cy="248" r="5" fill="#8b949e"/>
+    <circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="7" fill="#d9f0a3" stroke="#0d1117" stroke-width="3"/>
+    <text x="64" y="28" fill="#8b949e" font-size="12" font-weight="700">New York</text>
+    ${youText}
+    <text x="168" y="268" fill="#8b949e" font-size="12" font-weight="700">Miami · ${report.walk.totalMiles.toLocaleString("en-US")} miles</text>
+  </svg>`;
+}
+
+function pointOnRoute(fraction: number): { x: number; y: number } {
+  const segments = [
+    [
+      [52, 36],
+      [88, 72],
+      [118, 118],
+      [152, 152],
+    ],
+    [
+      [152, 152],
+      [188, 190],
+      [228, 228],
+      [258, 248],
+    ],
+  ];
+  const samples: { x: number; y: number; d: number }[] = [];
+  let length = 0;
+  let previous: { x: number; y: number } | null = null;
+  for (const [p0, p1, p2, p3] of segments) {
+    if (!p0 || !p1 || !p2 || !p3) continue;
+    for (let step = 0; step <= 24; step += 1) {
+      const point = cubic(p0, p1, p2, p3, step / 24);
+      if (previous) length += Math.hypot(point.x - previous.x, point.y - previous.y);
+      samples.push({ ...point, d: length });
+      previous = point;
+    }
+  }
+  const target = Math.max(0, Math.min(1, fraction)) * length;
+  let hit = samples[0] ?? { x: 52, y: 36, d: 0 };
+  for (const sample of samples) {
+    if (sample.d <= target) hit = sample;
+  }
+  return hit;
+}
+
+function cubic(p0: number[], p1: number[], p2: number[], p3: number[], t: number): { x: number; y: number } {
+  const u = 1 - t;
+  return {
+    x: u * u * u * (p0[0] ?? 0) + 3 * u * u * t * (p1[0] ?? 0) + 3 * u * t * t * (p2[0] ?? 0) + t * t * t * (p3[0] ?? 0),
+    y: u * u * u * (p0[1] ?? 0) + 3 * u * u * t * (p1[1] ?? 0) + 3 * u * t * t * (p2[1] ?? 0) + t * t * t * (p3[1] ?? 0),
+  };
+}
+
+function heatmap(report: TabReport): string {
+  const cells = padYear(report.daily);
+  const weeks: DayCount[][] = [];
+  for (let index = 0; index < cells.length; index += 7) weeks.push(cells.slice(index, index + 7));
+  let lastLabel = -100;
+  const labels = weeks
+    .map((week, index) => {
+      const first = week.find((day) => day.inYear && day.date.endsWith("-01"));
+      if (!first) return "";
+      const month = Number(first.date.slice(5, 7)) - 1;
+      const left = (index / Math.max(weeks.length, 1)) * 100;
+      if (left - lastLabel < 11) return "";
+      lastLabel = left;
+      return `<span style="left:${left.toFixed(1)}%">${monthShort(month)}</span>`;
+    })
+    .join("");
+  const grid = weeks
+    .map((week) =>
+      week
+        .map((day) => {
+          const title = day.inYear ? `${day.date}: ${day.count}` : "";
+          return `<div class="hm-cell" style="background:${levelColor(day.inYear ? day.count : 0)}" title="${esc(title)}"></div>`;
+        })
+        .join(""),
+    )
+    .join("");
+  const legend = ["#21262d", "#440154", "#414487", "#2a788e", "#22a884", "#7ad151", "#d9f0a3"]
+    .map((color) => `<i style="background:${color}"></i>`)
+    .join("");
+  return `<div class="hm-wrap panel">
+    <div class="hm-months">${labels}</div>
+    <div class="hm-body">
+      <div class="hm-dows"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+      <div class="hm-grid" style="aspect-ratio:${Math.max(weeks.length, 1)} / 7">${grid}</div>
+    </div>
+    <div class="hm-legend"><span>Less</span>${legend}<span>More</span></div>
+  </div>`;
+}
+
+function padYear(daily: DayCount[]): DayCount[] {
+  if (daily.length === 0) return [];
+  const first = new Date(`${daily[0]?.date ?? ""}T12:00:00`);
+  const last = new Date(`${daily[daily.length - 1]?.date ?? ""}T12:00:00`);
+  if (Number.isNaN(first.getTime()) || Number.isNaN(last.getTime())) return daily;
+  const start = new Date(first);
+  start.setDate(start.getDate() - start.getDay());
+  const end = new Date(last);
+  end.setDate(end.getDate() + (6 - end.getDay()));
+  const known = new Map(daily.map((day) => [day.date, day]));
+  const cells: DayCount[] = [];
+  for (const cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
+    const key = localDayKeyFromDate(cursor);
+    cells.push(known.get(key) ?? { date: key, count: 0, inYear: false });
+  }
+  return cells;
+}
+
+function levelColor(count: number): string {
+  if (count <= 0) return "#21262d";
+  if (count <= 3) return "#440154";
+  if (count <= 6) return "#414487";
+  if (count <= 10) return "#2a788e";
+  if (count <= 16) return "#22a884";
+  if (count <= 24) return "#7ad151";
+  if (count <= 36) return "#c2e66b";
+  return "#d9f0a3";
+}
+
+function monthlyChart(report: TabReport): string {
+  const max = Math.max(...report.monthlyHours, 1);
+  const average = report.monthlyHours.reduce((sum, hours) => sum + hours, 0) / 12;
+  const avgBottom = (average / max) * 100;
+  let recent = "";
+  if (report.trendFrom != null) {
+    const rest = report.monthlyHours.slice(report.trendFrom);
+    const restAverage = rest.reduce((sum, hours) => sum + hours, 0) / Math.max(rest.length, 1);
+    recent = `<div class="recent" style="bottom:${((restAverage / max) * 100).toFixed(1)}%"></div>`;
+  }
+  const cols = report.monthlyHours
+    .map((hours) => {
+      const height = hours <= 0 ? 0 : Math.max(3, (hours / max) * 100);
+      const color = VIRIDIS[Math.min(VIRIDIS.length - 1, Math.round((hours / max) * (VIRIDIS.length - 1)))] ?? "#2a788e";
+      return `<div class="bar-col"><div class="b" style="height:${height}%;background:${hours <= 0 ? "transparent" : color}"></div></div>`;
+    })
+    .join("");
+  const labels = report.monthlyHours.map((_, index) => `<span>${monthLetter(index)}</span>`).join("");
+  return `<div class="bars-plot">
+    <div class="avg" style="bottom:${avgBottom.toFixed(1)}%"></div>
+    ${recent}
+    ${cols}
+  </div>
+  <div class="bar-labels">${labels}</div>`;
+}
+
+function donut(report: TabReport, pct: number, label: string): string {
+  const slices = report.categories.filter((category) => category.pct > 0);
+  const cx = 75;
+  const cy = 75;
+  const outer = 68;
+  const inner = 46;
+  let angle = -Math.PI / 2;
+  const point = (radius: number, theta: number) => [cx + radius * Math.cos(theta), cy + radius * Math.sin(theta)];
+  const paths = slices
+    .map((category) => {
+      const delta = (category.pct / 100) * Math.PI * 2;
+      const end = angle + Math.min(delta, Math.PI * 2 - 0.0001);
+      const large = end - angle > Math.PI ? 1 : 0;
+      const [x0, y0] = point(outer, angle);
+      const [x1, y1] = point(outer, end);
+      const [x2, y2] = point(inner, end);
+      const [x3, y3] = point(inner, angle);
+      const d = `M${x0.toFixed(2)} ${y0.toFixed(2)} A${outer} ${outer} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L${x2.toFixed(2)} ${y2.toFixed(2)} A${inner} ${inner} 0 ${large} 0 ${x3.toFixed(2)} ${y3.toFixed(2)} Z`;
+      angle = end;
+      return `<path d="${d}" fill="${category.color}"/>`;
+    })
+    .join("");
+  return `<svg viewBox="0 0 150 150" role="img" aria-label="${esc(label)} ${pct}%">
+    ${paths || `<circle cx="75" cy="75" r="56" fill="none" stroke="#21262d" stroke-width="22"/>`}
+    <text x="75" y="72" text-anchor="middle" fill="#e6edf3" font-size="22" font-weight="800">${pct}%</text>
+    <text x="75" y="90" text-anchor="middle" fill="#8b949e" font-size="11" font-weight="650">${esc(label)}</text>
+  </svg>`;
+}

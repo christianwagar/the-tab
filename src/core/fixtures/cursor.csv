@@ -1,0 +1,5 @@
+Date,User,Kind,Model,Max Mode,Input (w/ Cache Write),Input (w/o Cache Write),Cache Read,Output Tokens,Total Tokens,Cost
+2026-03-01T15:00:00.000Z,a@example.com,Included,claude-4.5-sonnet,No,100,50,25,20,400,-
+2026-03-01T15:10:00.000Z,a@example.com,On-Demand,gpt-5,Yes,10,10,0,10,30,"$1.50"
+2026-03-01T18:00:00.000Z,a@example.com,Included,claude-4.5-sonnet,No,1,1,0,1,10,-
+2026-03-02T15:00:00.000Z,a@example.com,Included,claude-4.5-sonnet,Yes,5,5,0,5,20,-
