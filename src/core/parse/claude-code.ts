@@ -8,6 +8,17 @@ import { capPrompt, modelTier, toIso } from "../text";
  * group them by sessionId, and read model plus usage tokens when present.
  * Cache-read tokens are not added (see assumptions). Cost is usually absent
  * and is never invented. Local paths on the line are ignored.
+ *
+ * Lines that are not the person or the model are left out:
+ * - Claude Code writes one line per content block of a reply, each repeating
+ *   the same usage. Lines that share message.id and requestId are one reply,
+ *   so only the first is kept and tokens are not counted twice.
+ * - "<synthetic>" replies are placeholders Claude Code writes itself (for
+ *   example after an interruption). They carry no real model or usage.
+ * - Tool results, meta lines and slash-command wrappers arrive with role
+ *   "user" but were not typed by the person. They are kept as tool or other.
+ * - In side chains (subagents), the "user" lines are written by the main
+ *   agent, so they are dropped. The subagent's replies and tokens are kept.
  */
 export function parseClaudeCode(file: string, text: string): ParsedExport {
   const events: TabEvent[] = [];
@@ -16,6 +27,7 @@ export function parseClaudeCode(file: string, text: string): ParsedExport {
   let bad = 0;
   let kept = 0;
   const prompted = new Set<string>();
+  const replies = new Set<string>();
 
   for (const line of lines) {
     const trimmed = line.trim();
@@ -34,6 +46,17 @@ export function parseClaudeCode(file: string, text: string): ParsedExport {
     const msg = message as Record<string, unknown>;
     const role = roleOf(record, msg);
     if (role !== "user" && role !== "assistant") continue;
+    if (role === "user" && record.isSidechain === true) continue;
+    if (role === "assistant") {
+      if (stringOf(msg.model) === "<synthetic>") continue;
+      const messageId = stringOf(msg.id);
+      const requestId = stringOf(record.requestId);
+      if (messageId && requestId) {
+        const key = `${messageId}:${requestId}`;
+        if (replies.has(key)) continue;
+        replies.add(key);
+      }
+    }
     const timestamp = toIso(record.timestamp) || toIso(record.created_at) || toIso(msg.created_at);
     if (!timestamp) {
       bad += 1;
@@ -43,11 +66,12 @@ export function parseClaudeCode(file: string, text: string): ParsedExport {
       stringOf(record.sessionId) || stringOf(record.session_id) || `claude-code-${file}`;
     const model = stringOf(msg.model) || stringOf(record.model);
     const textBody = textOf(msg.content);
+    const typed = role === "assistant" ? "assistant" : typedRole(record, msg.content, textBody);
     const promptFields =
-      role === "user" && !prompted.has(session)
+      typed === "user" && !prompted.has(session)
         ? capPrompt(textBody)
         : { prompt: "", promptChars: 0 };
-    if (role === "user" && textBody.trim()) prompted.add(session);
+    if (typed === "user" && textBody.trim()) prompted.add(session);
     const tokens = tokensOf(msg.usage);
     events.push({
       source: "claude-code",
@@ -64,7 +88,7 @@ export function parseClaudeCode(file: string, text: string): ParsedExport {
       title: "",
       prompt: promptFields.prompt,
       promptChars: promptFields.promptChars,
-      role,
+      role: typed,
     });
     kept += 1;
   }
@@ -89,6 +113,22 @@ function roleOf(record: Record<string, unknown>, message: Record<string, unknown
   if (role === "user" || role === "human") return "user";
   if (role === "assistant") return "assistant";
   return "other";
+}
+
+/** A "user" line is the person only when it is not a tool result, meta line or command wrapper. */
+function typedRole(record: Record<string, unknown>, content: unknown, text: string): Role {
+  if (Array.isArray(content) && content.some(isToolResult)) return "tool";
+  if (record.isMeta === true) return "other";
+  if (/^\s*<(command-|local-command|bash-|system-reminder)/.test(text) || /^Caveat:/.test(text)) {
+    return "other";
+  }
+  return "user";
+}
+
+function isToolResult(part: unknown): boolean {
+  return (
+    !!part && typeof part === "object" && (part as Record<string, unknown>).type === "tool_result"
+  );
 }
 
 function textOf(content: unknown): string {

@@ -60,6 +60,42 @@ export function formatHours(hours: number): string {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
+/**
+ * A duration as a number and its unit. Under an hour it switches to minutes,
+ * so a short year reads "2 minutes" instead of "0 hours".
+ */
+export function durationParts(hours: number): { value: string; unit: string } {
+  if (Number.isFinite(hours) && hours > 0 && hours < 1) {
+    const minutes = Math.max(1, Math.round(hours * 60));
+    return { value: String(minutes), unit: minutes === 1 ? "minute" : "minutes" };
+  }
+  const value = formatHours(hours);
+  return { value, unit: value === "1" ? "hour" : "hours" };
+}
+
+/** "2 minutes", "1 hour", "4.5 hours". */
+export function formatDuration(hours: number): string {
+  const { value, unit } = durationParts(hours);
+  return `${value} ${unit}`;
+}
+
+/** "12m" under an hour, "4.5h" otherwise. For tight rows. */
+export function shortDuration(hours: number): string {
+  const { value, unit } = durationParts(hours);
+  return `${value}${unit.startsWith("minute") ? "m" : "h"}`;
+}
+
+/** Label for the share card's time row: "Minutes with AI" under an hour. */
+export function shareHoursLabel(hours: number): string {
+  return durationParts(hours).unit.startsWith("minute") ? "Minutes with AI" : "Hours with AI";
+}
+
+/** "1 chat", "3 chats". Pass the plural noun; a trailing s is dropped for one. */
+export function countOf(count: number, pluralNoun: string): string {
+  const noun = count === 1 ? pluralNoun.replace(/s$/, "") : pluralNoun;
+  return `${count.toLocaleString("en-US")} ${noun}`;
+}
+
 export function formatUsd(amount: number): string {
   if (!Number.isFinite(amount)) return "$0";
   const abs = Math.abs(amount);
