@@ -173,6 +173,18 @@ function exampleDeep(comparisons: Comparison[]): TabReport["deep"] {
       note: "Each cell is a day. Lime is a heavy day. Deep purple is a light one. Empty means none. Hours by tool are product hours, not models.",
       fn: "",
     },
+    skyline: {
+      q: "Consumption, in three dimensions",
+      title: "Your year as a skyline",
+      rows: [
+        ["Busiest day", "Nov 12 · 48 chats, 4.1 hours"],
+        ["Active days", "186"],
+        ["Quiet stretch", "Jun 14 to Jun 22, no chats"],
+        ["How to move it", "Drag to turn, pinch or scroll to zoom, tap a bar"],
+      ],
+      note: "Each bar is a day, with weeks running left to right. Taller and brighter means more chats. A flat tile is a day with none.",
+      fn: "",
+    },
     trend: {
       q: "Consumption over time",
       title: "The year, by month",

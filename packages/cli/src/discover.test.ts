@@ -61,7 +61,7 @@ describe("CLI summary", () => {
     const recap = lines.join("");
     expect(recap).toContain("’26 — The Tab");
     expect(recap).toContain("Modeled, not metered.");
-    expect(recap).toContain("Volume isn't always value.");
+    expect(recap).toContain("Finding value in the volume.");
     expect(recap).toContain("Claude Code");
     expect(recap).not.toMatch(/\$\d/);
 

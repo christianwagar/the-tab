@@ -2,7 +2,7 @@
 
 <img src="docs/banner.png" alt="’26 — The Tab. Time and value over tokens." width="100%">
 
-A private, in-browser year-end recap of your whole AI stack. Volume isn't always value. Time is the headline.
+A private, in-browser year-end recap of your whole AI stack. Finding value in the volume. Time is the headline.
 
 [![CI](https://github.com/christianwagar/the-tab/actions/workflows/ci.yml/badge.svg)](https://github.com/christianwagar/the-tab/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/github/license/christianwagar/the-tab?style=flat&label=license&labelColor=0d1117&color=c2e66b)](LICENSE)
@@ -13,7 +13,7 @@ A private, in-browser year-end recap of your whole AI stack. Volume isn't always
 
 ## About
 
-The Tab is a side project by [Christian Wagar](https://github.com/christianwagar). Volume isn't always value: a big token count tells you how much you used AI, not what it did for you. The Tab should be simple enough for a teenager to read and deep enough for a CEO to use. It's free, MIT licensed, and runs entirely in your browser.
+The Tab is a side project by [Christian Wagar](https://github.com/christianwagar). Finding value in the volume: a big token count tells you how much you used AI, not what it did for you. The Tab should be simple enough for a teenager to read and deep enough for a CEO to use. It's free, MIT licensed, and runs entirely in your browser.
 
 ## See the story
 
