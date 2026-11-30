@@ -1,18 +1,4 @@
 .tab-story {
-  --bg: #0d1117;
-  --bg-2: #161b22;
-  --bg-3: #21262d;
-  --line: #30363d;
-  --text: #e6edf3;
-  --muted: #8b949e;
-  --faint: #6e7681;
-  --lime: #d9f0a3;
-  --lime-2: #c2e66b;
-  --green: #7ad151;
-  --teal: #22a884;
-  --blue: #2a788e;
-  --slate: #414487;
-  --purple: #440154;
   position: fixed;
   inset: 0;
   z-index: 400;
@@ -20,7 +6,7 @@
   flex-direction: column;
   background: var(--bg);
   color: var(--text);
-  font-family: "DM Sans", "IBM Plex Sans", system-ui, sans-serif;
+  font-family: var(--font);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -275,6 +261,14 @@
   line-height: 0.95;
 }
 
+h1.display {
+  margin: 0 0 16px;
+}
+
+h2.display {
+  margin: 0 0 12px;
+}
+
 .lede {
   font-size: 16px;
   line-height: 1.4;
@@ -282,15 +276,10 @@
 }
 
 .fine,
-.share-foot,
-.share-status {
+.share-foot {
   font-size: 13px;
   line-height: 1.4;
   color: var(--muted);
-}
-
-.share-status:empty {
-  display: none;
 }
 
 .welcome-kicker {
@@ -1074,8 +1063,7 @@
   border: 1px solid var(--line);
 }
 
-.share-foot,
-.share-status {
+.share-foot {
   text-align: center;
 }
 

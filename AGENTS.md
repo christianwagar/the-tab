@@ -5,7 +5,8 @@ This is a static Vite site plus a DOM-free core. Christian Wagar owns the repo. 
 ## Layout
 
 - `src/core` parses exports and computes the recap. It must not import `document`, `window`, DOM types, or anything from `src/ui`.
-- `src/ui` renders cards, reads dropped files, and draws the share PNG.
+- `src/ui` renders cards, the hero preview, reads dropped files, and draws the share PNG.
+- `src/styles` holds the CSS. `tokens.css` has the shared colors and base styles, `landing.css` the landing page, `story.css` the story player. Keep landing class names out of the story cards and the reverse, since the hero renders real cards on the landing page.
 - `src/core/assumptions.ts` is the only place for thresholds: session gap, floors, caps, category words, model tiers, re-ask similarity.
 - `src/core/index.ts` is the public surface a future `npx @26w/tab` CLI should import.
 

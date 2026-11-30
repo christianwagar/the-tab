@@ -4,6 +4,7 @@ import type { PlanPrices, SourceId, TabEvent } from "../core/types";
 import { formatHours } from "../core/format";
 import { exampleReport } from "../core/example";
 import { closeStory, openStory } from "./player";
+import { mountHeroPreview } from "./preview";
 
 let events: TabEvent[] = [];
 
@@ -15,7 +16,9 @@ export function bootTab(): void {
   const play = document.getElementById("tab-play");
   const reset = document.getElementById("tab-reset");
 
-  see?.addEventListener("click", () => openStory(exampleReport()));
+  const playExample = () => openStory(exampleReport());
+  see?.addEventListener("click", playExample);
+  mountHeroPreview(playExample);
   browse?.addEventListener("click", () => input?.click());
   input?.addEventListener("change", () => {
     const files = input instanceof HTMLInputElement ? [...(input.files ?? [])] : [];

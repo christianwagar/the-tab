@@ -4,15 +4,22 @@
   "version": "0.1.0",
   "type": "module",
   "description": "A private year-end recap of your whole AI stack. Time and value over tokens.",
+  "license": "MIT",
+  "homepage": "https://the-tab.christianwagar.workers.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/christianwagar/the-tab.git"
+  },
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "preview": "vite preview",
-    "deploy": "wrangler deploy",
-    "test": "vitest run"
+    "deploy": "wrangler deploy"
   },
   "exports": {
     ".": "./src/core/index.ts"

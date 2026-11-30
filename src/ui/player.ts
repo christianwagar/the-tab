@@ -1,4 +1,4 @@
-import type { CardId, TabReport } from "../core/types";
+import type { TabReport } from "../core/types";
 import { CARD_CAPS, CARD_ORDER, cardArticle } from "./cards";
 import { esc } from "../core/format";
 import { exportShareCard } from "./share";
@@ -242,8 +242,4 @@ async function onShareClick(event: Event): Promise<void> {
   const message = await exportShareCard(report, mode);
   if (ready) ready.textContent = message;
   button.disabled = false;
-}
-
-export function currentCard(): CardId {
-  return CARD_ORDER[index] ?? "welcome";
 }

@@ -2,12 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>’26 — The Tab</title>
     <meta
       name="description"
       content="A private year-end recap of your whole AI stack. Time and value over tokens. Your files never leave the browser."
     />
+    <meta name="theme-color" content="#0d1117" />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="’26 — The Tab" />
+    <meta property="og:description" content="A private year-end recap of your whole AI stack. Time and value over tokens." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -19,150 +26,174 @@
     <div id="tab-landing">
       <header class="top">
         <a class="wordmark" href="#top"><em>’26</em> — The Tab</a>
-        <a class="top-link" href="https://github.com/christianwagar/the-tab">Source</a>
+        <nav class="top-nav" aria-label="Page">
+          <a href="#make">Make your Tab</a>
+          <a href="#limits">What a file can tell you</a>
+          <a class="top-source" href="https://github.com/christianwagar/the-tab">Source</a>
+        </nav>
       </header>
+
       <main id="top">
         <section class="hero">
-          <p class="kicker">A year-end recap of your whole AI stack</p>
-          <h1>Token maxing is the new vanity metric</h1>
-          <p class="lede">
-            The Tab is a free, private recap of how you used AI across every tool you pay for. It cuts through token maxing, the habit of bragging about raw token volume. AI is a tool, not the solution. Time is the headline. Tokens show up only if you dig deeper.
-          </p>
+          <div class="hero-copy">
+            <p class="kicker">A year-end recap of your whole AI stack</p>
+            <h1 class="hero-title">Token maxing is the new vanity metric</h1>
+            <p class="hero-lede">
+              The Tab is a free, private recap of how you used AI across every tool you pay for. It cuts through token maxing, the habit of bragging about raw token volume. AI is a tool, not the solution. Time is the headline. Tokens show up only if you dig deeper.
+            </p>
+            <div class="actions">
+              <button type="button" class="go" id="see-example">See an example</button>
+              <a class="text-link" href="#make">Make your Tab <span aria-hidden="true">→</span></a>
+            </div>
+            <p class="promise">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z" /></svg>
+              <span>Your data never leaves your browser. Files are read on this page. Nothing is uploaded, stored, or sent to an analytics tool.</span>
+            </p>
+          </div>
+          <button type="button" class="hero-preview" id="hero-preview" aria-label="Play the example tab">
+            <span class="preview-stack" id="hero-stack"></span>
+            <span class="preview-cap">Example data · tap to play</span>
+          </button>
+        </section>
+
+        <section class="block" aria-labelledby="ask-title">
+          <h2 class="sr-only" id="ask-title">Four questions</h2>
           <ol class="ask">
             <li>
-              <span>01</span>
-              <div>
-                <h2>Consumption</h2>
-                <p>How much did I use AI?</p>
-              </div>
+              <span class="ask-num">01</span>
+              <h3>Consumption</h3>
+              <p>How much did I use AI?</p>
             </li>
             <li>
-              <span>02</span>
-              <div>
-                <h2>ROI</h2>
-                <p>What did I get for what I spent?</p>
-              </div>
+              <span class="ask-num">02</span>
+              <h3>ROI</h3>
+              <p>What did I get for what I spent?</p>
             </li>
             <li>
-              <span>03</span>
-              <div>
-                <h2>The right model</h2>
-                <p>Did I use the right model for the job?</p>
-              </div>
+              <span class="ask-num">03</span>
+              <h3>The right model</h3>
+              <p>Did I use the right model for the job?</p>
             </li>
             <li>
-              <span>04</span>
-              <div>
-                <h2>Output vs. outcome</h2>
-                <p>Am I producing more without getting more value?</p>
-              </div>
+              <span class="ask-num">04</span>
+              <h3>Output vs. outcome</h3>
+              <p>Am I producing more without getting more value?</p>
             </li>
           </ol>
-          <p class="promise">Your data never leaves your browser. Files are read on this page. Nothing is uploaded, stored, or sent to an analytics tool.</p>
-          <div class="actions">
-            <button type="button" class="go" id="see-example">See an example</button>
-            <a class="text-link" href="#make">Make your Tab</a>
-          </div>
         </section>
 
-        <section id="make" class="block">
-          <p class="kicker">Make your Tab</p>
-          <h2>Drop the export. Keep the file.</h2>
-          <p class="fine">
-            One file or a few. A bad file is skipped. The others still count. Hours are modeled from timestamps. Any savings range is labeled “Modeled, not metered.”
-          </p>
-          <div class="guides">
-            <details open>
-              <summary>ChatGPT</summary>
-              <ol>
-                <li>Open ChatGPT settings, then Data controls, then Export data.</li>
-                <li>Confirm, and download the ZIP from the email.</li>
-                <li>Drop the ZIP here, or the conversations.json inside it.</li>
-              </ol>
-              <p>The export is a message tree. The Tab starts at current_node and walks parent links, so a branch you left behind is not counted. It reads create_time, and metadata.model_slug when that field is present. It does not contain tokens or what you paid.</p>
-            </details>
-            <details>
-              <summary>Claude</summary>
-              <ol>
-                <li>Open Claude settings, then Privacy, then Export data.</li>
-                <li>Download the ZIP from the email.</li>
-                <li>Drop the ZIP, or conversations.json.</li>
-              </ol>
-              <p>Each chat has a uuid, a name, created_at, and chat_messages with a sender and timestamps. There is no model field. The Tab does not guess one.</p>
-            </details>
-            <details>
-              <summary>Cursor</summary>
-              <ol>
-                <li>Open the Cursor dashboard usage page and export CSV.</li>
-                <li>Drop the CSV here.</li>
-              </ol>
-              <p>Columns look like Date, User, Kind, Model, Max Mode, token columns, and Cost. A cost of “-” means that request was included in the plan. The Tab will not reprice it. The CSV has no prompt, so those rows count toward hours, model, and printed cost, not toward finished or abandoned.</p>
-            </details>
-            <details>
-              <summary>Claude Code, optional</summary>
-              <ol>
-                <li>On your computer, session logs live in ~/.claude/projects as .jsonl files.</li>
-                <li>Drop a file, or a ZIP of that folder.</li>
-              </ol>
-              <p>The Tab reads timestamps, the session, the model, and token counts when a line includes usage. Cache reads are not added. Project paths are ignored. Cost is usually absent, and it is not invented.</p>
-            </details>
+        <section id="make" class="block make">
+          <div class="section-head">
+            <p class="kicker">Make your Tab</p>
+            <h2 class="section-title">Drop the export. Keep the file.</h2>
+            <p class="section-note">
+              One file or a few. A bad file is skipped. The others still count. Hours are modeled from timestamps. Any savings range is labeled “Modeled, not metered.”
+            </p>
           </div>
-          <div class="drop" id="tab-drop">
-            <p class="drop-title">Drop exports here</p>
-            <p>ZIP, JSON, CSV, or JSONL. They stay on this page.</p>
-            <button type="button" class="go" id="tab-browse">Choose files</button>
-            <input id="tab-files" type="file" multiple accept=".zip,.json,.jsonl,.csv,.txt,application/zip,application/json,text/csv" hidden />
-          </div>
-          <fieldset class="plans">
-            <legend>Monthly plan price, optional</legend>
-            <p>Type a price only if you want cost per useful outcome. Included usage is never given a list price. Leave a box blank to skip that tool.</p>
-            <div class="plan-grid">
-              <label>ChatGPT <input data-plan="chatgpt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></label>
-              <label>Claude <input data-plan="claude" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></label>
-              <label>Cursor <input data-plan="cursor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></label>
-              <label>Claude Code <input data-plan="claude-code" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></label>
+
+          <div class="make-grid">
+            <div class="guides">
+              <details open>
+                <summary><span>ChatGPT</span></summary>
+                <ol>
+                  <li>Open ChatGPT settings, then Data controls, then Export data.</li>
+                  <li>Confirm, and download the ZIP from the email.</li>
+                  <li>Drop the ZIP here, or the <code>conversations.json</code> inside it.</li>
+                </ol>
+                <p>The export is a message tree. The Tab starts at <code>current_node</code> and walks parent links, so a branch you left behind is not counted. It reads <code>create_time</code>, and <code>metadata.model_slug</code> when that field is present. It does not contain tokens or what you paid.</p>
+              </details>
+              <details>
+                <summary><span>Claude</span></summary>
+                <ol>
+                  <li>Open Claude settings, then Privacy, then Export data.</li>
+                  <li>Download the ZIP from the email.</li>
+                  <li>Drop the ZIP, or <code>conversations.json</code>.</li>
+                </ol>
+                <p>Each chat has a uuid, a name, <code>created_at</code>, and <code>chat_messages</code> with a sender and timestamps. There is no model field. The Tab does not guess one.</p>
+              </details>
+              <details>
+                <summary><span>Cursor</span></summary>
+                <ol>
+                  <li>Open the Cursor dashboard usage page and export CSV.</li>
+                  <li>Drop the CSV here.</li>
+                </ol>
+                <p>Columns look like Date, User, Kind, Model, Max Mode, token columns, and Cost. A cost of “-” means that request was included in the plan. The Tab will not reprice it. The CSV has no prompt, so those rows count toward hours, model, and printed cost, not toward finished or abandoned.</p>
+              </details>
+              <details>
+                <summary><span>Claude Code</span> <small class="tag">Optional</small></summary>
+                <ol>
+                  <li>On your computer, session logs live in <code>~/.claude/projects</code> as <code>.jsonl</code> files.</li>
+                  <li>Drop a file, or a ZIP of that folder.</li>
+                </ol>
+                <p>The Tab reads timestamps, the session, the model, and token counts when a line includes usage. Cache reads are not added. Project paths are ignored. Cost is usually absent, and it is not invented.</p>
+              </details>
             </div>
-          </fieldset>
-          <p id="tab-status" class="status" aria-live="polite">No files yet.</p>
-          <ul id="tab-issues" class="issues"></ul>
-          <div class="actions">
-            <button type="button" class="go" id="tab-play" disabled>Play my tab</button>
-            <button type="button" class="text-link" id="tab-reset">Start over</button>
+
+            <div class="make-panel">
+              <div class="drop" id="tab-drop">
+                <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" /></svg>
+                <p class="drop-title">Drop exports here</p>
+                <p>ZIP, JSON, CSV, or JSONL. They stay on this page.</p>
+                <button type="button" class="go go-ghost" id="tab-browse">Choose files</button>
+                <input id="tab-files" type="file" multiple accept=".zip,.json,.jsonl,.csv,.txt,application/zip,application/json,text/csv" hidden />
+              </div>
+
+              <fieldset class="plans">
+                <legend>Monthly plan price <small class="tag">Optional</small></legend>
+                <p>Type a price only if you want cost per useful outcome. Included usage is never given a list price. Leave a box blank to skip that tool.</p>
+                <div class="plan-grid">
+                  <label>ChatGPT <span class="money"><input data-plan="chatgpt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+                  <label>Claude <span class="money"><input data-plan="claude" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+                  <label>Cursor <span class="money"><input data-plan="cursor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+                  <label>Claude Code <span class="money"><input data-plan="claude-code" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" /></span></label>
+                </div>
+              </fieldset>
+
+              <p id="tab-status" class="status" aria-live="polite">No files yet.</p>
+              <ul id="tab-issues" class="issues"></ul>
+              <div class="actions">
+                <button type="button" class="go" id="tab-play" disabled>Play my tab</button>
+                <button type="button" class="text-link" id="tab-reset">Start over</button>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section class="block limits">
-          <p class="kicker">What a file can tell you</p>
-          <h2>And what it can't</h2>
+        <section id="limits" class="block limits">
+          <div class="section-head">
+            <p class="kicker">What a file can tell you</p>
+            <h2 class="section-title">And what it can't</h2>
+          </div>
           <div class="limit-grid">
             <article>
               <h3>ChatGPT</h3>
-              <p>Can: when you talked, the title, the branch you were on, and the model when model_slug is in the file.</p>
-              <p>Can't: token totals, price, or whether you kept the answer.</p>
+              <p><span class="can">Can</span> <span>when you talked, the title, the branch you were on, and the model when <code>model_slug</code> is in the file.</span></p>
+              <p><span class="cant">Can't</span> <span>token totals, price, or whether you kept the answer.</span></p>
             </article>
             <article>
               <h3>Claude</h3>
-              <p>Can: titles, who sent each message, and timestamps.</p>
-              <p>Can't: which model, tokens, or cost. Those fields are not in the export.</p>
+              <p><span class="can">Can</span> <span>titles, who sent each message, and timestamps.</span></p>
+              <p><span class="cant">Can't</span> <span>which model, tokens, or cost. Those fields are not in the export.</span></p>
             </article>
             <article>
               <h3>Cursor</h3>
-              <p>Can: date, model, token columns, and cost when the cell is a number.</p>
-              <p>Can't: the prompt. A cost of “-” stays unpriced. Rows are not scored as finished or simple.</p>
+              <p><span class="can">Can</span> <span>date, model, token columns, and cost when the cell is a number.</span></p>
+              <p><span class="cant">Can't</span> <span>the prompt. A cost of “-” stays unpriced. Rows are not scored as finished or simple.</span></p>
             </article>
             <article>
               <h3>Claude Code</h3>
-              <p>Can: time, session, model, and tokens when a line includes usage.</p>
-              <p>Can't: usually cost. Local paths are not shown.</p>
+              <p><span class="can">Can</span> <span>time, session, model, and tokens when a line includes usage.</span></p>
+              <p><span class="cant">Can't</span> <span>usually cost. Local paths are not shown.</span></p>
             </article>
           </div>
-          <p class="fine">
+          <p class="section-note">
             Hours are not a stopwatch, and they are not time saved. A one-message chat counts as abandoned, because there was no follow-up. Useful means finished and not a near-duplicate re-ask. The same hour can show up in two products if one tool ran inside another. The knobs sit in <code>src/core/assumptions.ts</code>.
           </p>
         </section>
       </main>
+
       <footer class="foot">
-        <p>’26 — The Tab. Parsing stays in your browser.</p>
+        <p><span class="wordmark"><em>’26</em> — The Tab</span> Parsing stays in your browser.</p>
         <a href="https://github.com/christianwagar/the-tab">github.com/christianwagar/the-tab</a>
       </footer>
     </div>
