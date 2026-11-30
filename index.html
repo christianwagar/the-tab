@@ -73,7 +73,9 @@
             </p>
             <div class="actions">
               <button type="button" class="go" id="see-example">See an example</button>
-              <a class="text-link" href="#make">Make your Tab <span aria-hidden="true">→</span></a>
+              <a class="text-link" href="#make"
+                >Make yours in 3 steps <span aria-hidden="true">→</span></a
+              >
             </div>
             <p class="promise">
               <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -134,15 +136,80 @@
             <p class="kicker">Use my own data</p>
             <h2 class="section-title">Make your Tab.</h2>
             <p class="section-note">
-              One drop zone for every export. A bad file is skipped. The others still count. Hours
-              are modeled from timestamps. Any savings range is labeled “Modeled, not metered.”
+              Three steps, a few minutes. Everything is read on this device. Nothing is uploaded.
             </p>
+            <div class="picker" id="tool-picker" role="group" aria-labelledby="picker-q">
+              <p class="picker-q" id="picker-q">
+                <span class="step-num">1</span> Which do you use? <small>Pick any.</small>
+              </p>
+              <div class="picks">
+                <button type="button" class="pick" data-pick="cursor" aria-pressed="false">
+                  Cursor
+                </button>
+                <button type="button" class="pick" data-pick="claude-code" aria-pressed="false">
+                  Claude Code
+                </button>
+                <button type="button" class="pick" data-pick="chatgpt" aria-pressed="false">
+                  ChatGPT
+                </button>
+                <button type="button" class="pick" data-pick="claude" aria-pressed="false">
+                  Claude
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="make-grid">
             <div class="source-cards">
-              <article class="source-card">
-                <h3>ChatGPT</h3>
+              <p class="step-head"><span class="step-num">2</span> Get your files</p>
+              <article class="source-card" data-source="cursor">
+                <div class="card-top">
+                  <h3>Cursor</h3>
+                  <span class="wait fast">Instant</span>
+                </div>
+                <ol>
+                  <li>Open the usage page on the Cursor dashboard.</li>
+                  <li>Pick the dates you want, then press Export CSV.</li>
+                  <li>Drop the CSV here, or paste the text.</li>
+                </ol>
+                <a
+                  class="go"
+                  href="https://cursor.com/dashboard/usage"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Open Cursor usage</a
+                >
+              </article>
+              <article class="source-card" data-source="claude-code">
+                <div class="card-top">
+                  <h3>Claude Code</h3>
+                  <span class="wait fast">Instant</span>
+                </div>
+                <ol>
+                  <li>
+                    On your computer, logs are <code>.jsonl</code> files in
+                    <code>~/.claude/projects</code>.
+                  </li>
+                  <li>If you set <code>CLAUDE_CONFIG_DIR</code>, look in that folder instead.</li>
+                  <li>Drop a <code>.jsonl</code> file, or a ZIP of that folder.</li>
+                  <li>
+                    On a Mac the folder is hidden. In the file picker press
+                    <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>.</kbd> to show it.
+                  </li>
+                </ol>
+                <a
+                  class="go"
+                  href="https://code.claude.com/docs/en/sessions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Where the logs live</a
+                >
+              </article>
+              <article class="source-card" data-source="chatgpt">
+                <div class="card-top">
+                  <h3>ChatGPT</h3>
+                  <span class="wait slow">Emailed · minutes to a day</span>
+                </div>
                 <ol>
                   <li>Sign in, then open Settings, then Data controls.</li>
                   <li>Under Export data, press Export, then Confirm export.</li>
@@ -159,8 +226,11 @@
                   >Open ChatGPT export</a
                 >
               </article>
-              <article class="source-card">
-                <h3>Claude</h3>
+              <article class="source-card" data-source="claude">
+                <div class="card-top">
+                  <h3>Claude</h3>
+                  <span class="wait slow">Emailed · minutes to hours</span>
+                </div>
                 <ol>
                   <li>On a computer, open Settings, then Privacy.</li>
                   <li>Press Export data.</li>
@@ -177,42 +247,14 @@
                   >Open Claude export</a
                 >
               </article>
-              <article class="source-card">
-                <h3>Cursor</h3>
-                <ol>
-                  <li>Open the usage page on the Cursor dashboard.</li>
-                  <li>Pick the dates you want, then press Export CSV.</li>
-                  <li>Drop the CSV here, or paste the text.</li>
-                </ol>
-                <a
-                  class="go"
-                  href="https://cursor.com/dashboard/usage"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >Open Cursor usage</a
-                >
-              </article>
-              <article class="source-card">
-                <h3>Claude Code</h3>
-                <ol>
-                  <li>
-                    On your computer, logs are <code>.jsonl</code> files in
-                    <code>~/.claude/projects</code>.
-                  </li>
-                  <li>If you set <code>CLAUDE_CONFIG_DIR</code>, look in that folder instead.</li>
-                  <li>Drop a <code>.jsonl</code> file, or a ZIP of that folder.</li>
-                </ol>
-                <a
-                  class="go"
-                  href="https://code.claude.com/docs/en/sessions"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >Where the logs live</a
-                >
-              </article>
+              <p class="later" id="later-note">
+                Waiting on a ChatGPT or Claude email? Start with what you have. Drop the ZIP when it
+                arrives and it joins the same tab, as long as this page stays open.
+              </p>
             </div>
 
             <div class="make-panel">
+              <p class="step-head"><span class="step-num">3</span> Drop them here</p>
               <div class="drop" id="tab-drop">
                 <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -221,8 +263,8 @@
                 </svg>
                 <p class="drop-title">Drop exports here</p>
                 <p>
-                  A ChatGPT ZIP, a Claude ZIP, a Cursor CSV, Claude Code .jsonl files, or all of
-                  them at once. They stay on this page. Nothing is uploaded.
+                  ZIPs as they arrive, no need to unzip. CSV and .jsonl files too, or all of them at
+                  once. The type is found for you. Nothing is uploaded.
                 </p>
                 <button type="button" class="go go-ghost" id="tab-browse">Choose files</button>
                 <button type="button" class="text-link" id="tab-paste-toggle">
