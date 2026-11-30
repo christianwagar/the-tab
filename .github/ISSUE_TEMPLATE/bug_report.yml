@@ -1,0 +1,66 @@
+name: Bug
+description: A parser, a number, or the page is wrong.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to write this down.
+
+        Do not paste a real export, a real prompt, an account id, or a filename that contains a project path. A short description of the file shape is enough. A synthetic sample is welcome.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, in a sentence or two.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: What you clicked or which file you dropped.
+      placeholder: |
+        1. Open the page
+        2. Drop a synthetic CSV
+        3. Play the tab
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did this happen?
+      options:
+        - ChatGPT export
+        - Claude export
+        - Cursor usage CSV
+        - Claude Code log
+        - The example story
+        - The page itself
+        - I'm not sure
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: Optional. Name and version if the bug is on the page.
+      placeholder: Chrome 131
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Synthetic sample
+      description: Optional. Invented rows only. No real chats, tokens from your account, or costs from your bill.

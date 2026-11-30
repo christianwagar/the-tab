@@ -3,7 +3,24 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A private year-end recap of your whole AI stack. Time and value over tokens.",
+  "description": "A private, in-browser year-end recap of your whole AI stack. Time and value over tokens.",
+  "keywords": [
+    "ai",
+    "privacy",
+    "year-in-review",
+    "vite",
+    "cloudflare-workers"
+  ],
+  "homepage": "https://the-tab.christianwagar.workers.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/christianwagar/the-tab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/christianwagar/the-tab/issues"
+  },
+  "license": "MIT",
+  "author": "Christian Wagar",
   "engines": {
     "node": ">=22"
   },
@@ -12,7 +29,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "deploy": "wrangler deploy",
-    "test": "vitest run"
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "exports": {
     ".": "./src/core/index.ts"
@@ -22,6 +41,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.15.3",
+    "prettier": "^3.10.1",
     "typescript": "^5.7.3",
     "vite": "^6.2.0",
     "vitest": "^3.0.9",

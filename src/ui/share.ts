@@ -2,7 +2,10 @@ import type { TabReport } from "../core/types";
 import { markLabel, markPath } from "./marks";
 
 /** Draw the 9:16 share card. Tokens are not on it. */
-export async function exportShareCard(report: TabReport, mode: "download" | "share"): Promise<string> {
+export async function exportShareCard(
+  report: TabReport,
+  mode: "download" | "share",
+): Promise<string> {
   if (document.fonts?.ready) await document.fonts.ready;
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
@@ -10,11 +13,17 @@ export async function exportShareCard(report: TabReport, mode: "download" | "sha
   const ctx = canvas.getContext("2d");
   if (!ctx) return "Could not draw the card.";
   drawCard(ctx, report);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob((value) => resolve(value), "image/png"));
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob((value) => resolve(value), "image/png"),
+  );
   if (!blob) return "Could not encode the card.";
   const file = new File([blob], "26-the-tab.png", { type: "image/png" });
 
-  if (mode === "share" && typeof navigator.share === "function" && navigator.canShare?.({ files: [file] })) {
+  if (
+    mode === "share" &&
+    typeof navigator.share === "function" &&
+    navigator.canShare?.({ files: [file] })
+  ) {
     try {
       await navigator.share({
         files: [file],
@@ -35,7 +44,9 @@ export async function exportShareCard(report: TabReport, mode: "download" | "sha
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
-  return mode === "share" ? "Downloaded the card. There is no video stitch in this version." : "Downloaded.";
+  return mode === "share"
+    ? "Downloaded the card. There is no video stitch in this version."
+    : "Downloaded.";
 }
 
 function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
@@ -119,7 +130,8 @@ function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
 function fit(ctx: CanvasRenderingContext2D, text: string, max: number): string {
   if (ctx.measureText(text).width <= max) return text;
   let clipped = text;
-  while (clipped.length > 1 && ctx.measureText(`${clipped}…`).width > max) clipped = clipped.slice(0, -1);
+  while (clipped.length > 1 && ctx.measureText(`${clipped}…`).width > max)
+    clipped = clipped.slice(0, -1);
   return `${clipped}…`;
 }
 
@@ -140,7 +152,13 @@ function roundPill(ctx: CanvasRenderingContext2D, x: number, y: number, text: st
   ctx.fillText(text, x + pad, y + 29);
 }
 
-function drawMark(ctx: CanvasRenderingContext2D, id: TabReport["share"]["tools"][number]["mark"], x: number, y: number, size: number): void {
+function drawMark(
+  ctx: CanvasRenderingContext2D,
+  id: TabReport["share"]["tools"][number]["mark"],
+  x: number,
+  y: number,
+  size: number,
+): void {
   const path = markPath(id);
   ctx.save();
   ctx.translate(x, y);

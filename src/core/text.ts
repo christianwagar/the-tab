@@ -52,7 +52,8 @@ export function toIso(value: unknown): string | null {
 }
 
 export function decodeText(bytes: Uint8Array): string {
-  const start = bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
+  const start =
+    bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
   return new TextDecoder("utf-8", { fatal: false }).decode(start ? bytes.subarray(start) : bytes);
 }
 
@@ -81,7 +82,11 @@ function matchesAny(slug: string, parts: readonly string[]): boolean {
   });
 }
 
-export function applyMaxMode(tier: ModelTier, maxMode: boolean, config: Assumptions = assumptions): ModelTier {
+export function applyMaxMode(
+  tier: ModelTier,
+  maxMode: boolean,
+  config: Assumptions = assumptions,
+): ModelTier {
   if (maxMode && config.maxModeCountsAsPremium && tier !== "premium") return "premium";
   return tier;
 }
@@ -119,8 +124,14 @@ export function markFor(source: SourceId, model: string | null): MarkId {
   const slug = (model ?? "").toLowerCase();
   if (slug.includes("grok")) return "xai";
   if (slug.includes("gemini") || slug.includes("flash")) return "gemini";
-  if (slug.includes("gpt") || slug.includes("o1") || slug.includes("o3") || slug.includes("o4")) return "openai";
-  if (slug.includes("claude") || slug.includes("opus") || slug.includes("sonnet") || slug.includes("haiku")) {
+  if (slug.includes("gpt") || slug.includes("o1") || slug.includes("o3") || slug.includes("o4"))
+    return "openai";
+  if (
+    slug.includes("claude") ||
+    slug.includes("opus") ||
+    slug.includes("sonnet") ||
+    slug.includes("haiku")
+  ) {
     return "claude";
   }
   if (source === "cursor") return "cursor";
@@ -231,12 +242,40 @@ export function sourceMark(source: SourceId): MarkId {
 
 export const TOOL_COLORS = ["#d9f0a3", "#7ad151", "#22a884", "#2a788e", "#414487", "#440154"];
 
-export const CATEGORY_META: Record<Category, { label: string; color: string; persona: string; phrase: string }> = {
-  writing: { label: "Writing", color: "#d9f0a3", persona: "The Editor", phrase: "writing and editing" },
-  coding: { label: "Coding", color: "#7ad151", persona: "The Builder", phrase: "writing and fixing code" },
-  research: { label: "Research", color: "#22a884", persona: "The Researcher", phrase: "researching" },
-  analysis: { label: "Analysis", color: "#2a788e", persona: "The Analyst", phrase: "analyzing data" },
-  advice: { label: "Advice", color: "#414487", persona: "The Advisor", phrase: "asking for advice" },
+export const CATEGORY_META: Record<
+  Category,
+  { label: string; color: string; persona: string; phrase: string }
+> = {
+  writing: {
+    label: "Writing",
+    color: "#d9f0a3",
+    persona: "The Editor",
+    phrase: "writing and editing",
+  },
+  coding: {
+    label: "Coding",
+    color: "#7ad151",
+    persona: "The Builder",
+    phrase: "writing and fixing code",
+  },
+  research: {
+    label: "Research",
+    color: "#22a884",
+    persona: "The Researcher",
+    phrase: "researching",
+  },
+  analysis: {
+    label: "Analysis",
+    color: "#2a788e",
+    persona: "The Analyst",
+    phrase: "analyzing data",
+  },
+  advice: {
+    label: "Advice",
+    color: "#414487",
+    persona: "The Advisor",
+    phrase: "asking for advice",
+  },
   learning: { label: "Learning", color: "#440154", persona: "The Student", phrase: "learning" },
   other: { label: "Other", color: "#6e7681", persona: "The Generalist", phrase: "a mix of tasks" },
 };

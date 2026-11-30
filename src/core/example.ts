@@ -60,7 +60,8 @@ export function exampleReport(): TabReport {
       { name: "Gemini", hours: 38, tokens: 8_600_000, tier: "standard", mark: "gemini" },
       { name: "Grok", hours: 23, tokens: 5_700_000, tier: "premium", mark: "xai" },
     ],
-    modelNote: "Ranked by time, not tokens. Grok is a model. Some of those hours ran inside Cursor.",
+    modelNote:
+      "Ranked by time, not tokens. Grok is a model. Some of those hours ran inside Cursor.",
     funnel: {
       started: 2416,
       finished: 1980,
@@ -74,7 +75,8 @@ export function exampleReport(): TabReport {
     costPerUseful: "$1.30",
     totalSpend: 1847,
     totalSpendLabel: "$1,847",
-    costNote: "Example only. $1,847 ÷ 1,420 useful outcomes is $1.30. A live tab shows dollars only from costs in your files or a plan price you type.",
+    costNote:
+      "Example only. $1,847 ÷ 1,420 useful outcomes is $1.30. A live tab shows dollars only from costs in your files or a plan price you type.",
     right: {
       available: true,
       pct: 34,
@@ -89,9 +91,21 @@ export function exampleReport(): TabReport {
       rightSizedLabel: "$0 to $50",
     },
     suggestions: [
-      { mark: "claude", title: "Emails → a fast model", body: "Those 300 quick rewrites do not need your most powerful model." },
-      { mark: "cursor", title: "Coding → keep Sonnet", body: "It already carries most of your building hours in Cursor. Don't swap it for flex." },
-      { mark: "openai", title: "Hard problems → save premium", body: "Use the expensive models, GPT-5, Opus, Grok, when the task is actually hard." },
+      {
+        mark: "claude",
+        title: "Emails → a fast model",
+        body: "Those 300 quick rewrites do not need your most powerful model.",
+      },
+      {
+        mark: "cursor",
+        title: "Coding → keep Sonnet",
+        body: "It already carries most of your building hours in Cursor. Don't swap it for flex.",
+      },
+      {
+        mark: "openai",
+        title: "Hard problems → save premium",
+        body: "Use the expensive models, GPT-5, Opus, Grok, when the task is actually hard.",
+      },
     ],
     share: {
       hours: "212",
@@ -101,7 +115,8 @@ export function exampleReport(): TabReport {
       tools: tools.map((tool) => ({ name: tool.name, hours: `${tool.hours}h`, mark: tool.mark })),
       foot: "Example data · The Tab",
     },
-    tokensFootnote: "If you're counting tokens: 48.2 million this year. That is a footnote, not the headline.",
+    tokensFootnote:
+      "If you're counting tokens: 48.2 million this year. That is a footnote, not the headline.",
     limits: ["This is example data. Your files are not involved."],
     droppedEvents: 0,
     deep: exampleDeep(),
@@ -259,7 +274,8 @@ function exampleDays(): DayCount[] {
     const weekend = dow === 0 || dow === 6 ? 0.45 : 1;
     let count = Math.round(base * weekend * (0.3 + rand() * 1.4));
     const stamp = cursor.getTime();
-    if (stamp >= Date.UTC(2026, 9, 8) && stamp <= Date.UTC(2026, 10, 14, 23)) count = Math.max(3, count);
+    if (stamp >= Date.UTC(2026, 9, 8) && stamp <= Date.UTC(2026, 10, 14, 23))
+      count = Math.max(3, count);
     if (iso >= "2026-12-29" && iso <= "2026-12-31") count = Math.max(2, count);
     if (iso === "2026-12-28") count = 0;
     if (iso === "2026-11-12") count = 48;

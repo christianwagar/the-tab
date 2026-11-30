@@ -39,11 +39,14 @@ export function parseClaudeCode(file: string, text: string): ParsedExport {
       bad += 1;
       continue;
     }
-    const session = stringOf(record.sessionId) || stringOf(record.session_id) || `claude-code-${file}`;
+    const session =
+      stringOf(record.sessionId) || stringOf(record.session_id) || `claude-code-${file}`;
     const model = stringOf(msg.model) || stringOf(record.model);
     const textBody = textOf(msg.content);
     const promptFields =
-      role === "user" && !prompted.has(session) ? capPrompt(textBody) : { prompt: "", promptChars: 0 };
+      role === "user" && !prompted.has(session)
+        ? capPrompt(textBody)
+        : { prompt: "", promptChars: 0 };
     if (role === "user" && textBody.trim()) prompted.add(session);
     const tokens = tokensOf(msg.usage);
     events.push({
@@ -69,10 +72,14 @@ export function parseClaudeCode(file: string, text: string): ParsedExport {
   if (kept === 0) {
     issues.push({
       file,
-      message: "No Claude Code messages in this JSONL. Expected lines with a message, a role, and a timestamp.",
+      message:
+        "No Claude Code messages in this JSONL. Expected lines with a message, a role, and a timestamp.",
     });
   } else if (bad > 0) {
-    issues.push({ file, message: `Skipped ${bad} Claude Code line${bad === 1 ? "" : "s"} that were not usable messages.` });
+    issues.push({
+      file,
+      message: `Skipped ${bad} Claude Code line${bad === 1 ? "" : "s"} that were not usable messages.`,
+    });
   }
   return { events, issues };
 }
@@ -90,7 +97,11 @@ function textOf(content: unknown): string {
   return content
     .map((part) => {
       if (typeof part === "string") return part;
-      if (part && typeof part === "object" && typeof (part as Record<string, unknown>).text === "string") {
+      if (
+        part &&
+        typeof part === "object" &&
+        typeof (part as Record<string, unknown>).text === "string"
+      ) {
         return (part as Record<string, unknown>).text as string;
       }
       return "";

@@ -1,0 +1,58 @@
+name: New data source
+description: Ask for another export the page could read.
+title: "Source: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A new source needs a file we can actually parse, and a clear line on what that file does not contain. The Tab does not guess a model, a token total, or a price.
+
+        Do not attach a real export. Paste a few invented rows, or describe the fields.
+
+  - type: input
+    id: product
+    attributes:
+      label: Product
+      description: The tool the export comes from.
+      placeholder: Example, Gemini
+    validations:
+      required: true
+
+  - type: textarea
+    id: how
+    attributes:
+      label: How someone gets the file
+      description: The clicks, from the product's settings to the download. Say if it arrives as a ZIP, JSON, CSV, or JSONL.
+    validations:
+      required: true
+
+  - type: textarea
+    id: can
+    attributes:
+      label: What the file can tell you
+      description: Timestamps, title, model, tokens, cost, who sent the message, or the prompt. Only list fields that are really in the file.
+    validations:
+      required: true
+
+  - type: textarea
+    id: cannot
+    attributes:
+      label: What the file cannot tell you
+      description: Fields that are missing. Say if cost is a dash, if there is no model, or if there is no prompt.
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Synthetic sample
+      description: A few invented rows or objects. Use fake titles and fake numbers.
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Optional. A link to the product's export docs is useful.
