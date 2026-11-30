@@ -47,6 +47,7 @@ import {
 import { pickComparisons } from "./comparisons";
 import { analyzeEvents, type Conversation } from "./conversations";
 import { buildSessions, type Session } from "./sessions";
+import { eventSourceRows, MARKER_NOTE, yearEvents } from "../data/events";
 
 export interface BuildOptions {
   plans?: PlanPrices;
@@ -744,9 +745,10 @@ function deepSheets(
         ["Busiest day", report.busiest.detail],
         ["Active days", String(report.activeDays)],
         ["Quiet stretch", report.quiet ?? "No long gap"],
-        ["How to move it", "Drag to turn, pinch or scroll to zoom, tap a bar"],
+        ["How to move it", "Drag to turn, pinch or scroll to zoom, tap a bar or a marker"],
+        ...eventSourceRows(yearEvents(report.daily)),
       ],
-      note: `Each bar is a day, with weeks running left to right. Taller and brighter means more ${report.chatNoun}. A flat tile is a day with none.`,
+      note: `Each bar is a day, with weeks running left to right. Taller and brighter means more ${report.chatNoun}. A flat tile is a day with none. ${MARKER_NOTE}`,
       fn: "",
     },
     trend: {
