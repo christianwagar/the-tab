@@ -44,6 +44,7 @@ import {
   walkFromHours,
   yearDays,
 } from "./activity";
+import { flight } from "../data/journeys";
 import { pickComparisons } from "./comparisons";
 import { analyzeEvents, type Conversation } from "./conversations";
 import { buildSessions, type Session } from "./sessions";
@@ -711,7 +712,7 @@ function deepSheets(
               [comparison.label, `${comparison.math} (${comparison.source})`] as [string, string],
           ),
       ],
-      note: `${report.hoursNote} Walking math: ${formatDuration(report.hours)} at ${config.walkingMph} mph is ${report.walk.miles < 1 ? "" : "about "}${report.walk.milesLabel.toLowerCase()} on the ${report.walk.totalMiles.toLocaleString("en-US")}-mile walk from New York to Miami.`,
+      note: `${report.hoursNote} Walking math: ${formatDuration(report.hours)} at ${config.walkingMph} mph is ${report.walk.miles < 1 ? "" : "about "}${report.walk.milesLabel.toLowerCase()}. ${walkNote(report.walk)}`,
       fn: tokenFn,
     },
     activity: {
@@ -867,4 +868,14 @@ function roundHours(value: number): number {
 
 function round1(value: number): number {
   return Math.round(value * 10) / 10;
+}
+
+/** Where the walk distance and the flight time come from, for Dig deeper. */
+function walkNote(walk: TabReport["walk"]): string {
+  const shape = walk.straight ? " in a straight line" : "";
+  const source = walk.source ? ` (${walk.source})` : ", our own road estimate";
+  const flightNote = walk.also?.includes("flights")
+    ? ` Flights count ${formatDuration(flight.hours)} each, ${flight.source.name}'s modeled nonstop time.`
+    : "";
+  return `The map uses ${walk.journey}, ${Math.round(walk.totalMiles).toLocaleString("en-US")} miles${shape}${source}, the famous route your hours fill best. Map outlines: Natural Earth. The line joins towns along the route, not the exact path.${flightNote}`;
 }

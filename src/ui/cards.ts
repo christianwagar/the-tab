@@ -9,6 +9,8 @@ import {
   shortDuration,
 } from "../core/format";
 import type { CardId, DayCount, TabReport } from "../core/types";
+import { journeys } from "../core/data/journeys";
+import { geoFrames } from "./geo-frames";
 import { markHtml } from "./marks";
 
 export const CARD_ORDER: CardId[] = [
@@ -120,6 +122,7 @@ function hours(report: TabReport, play: number): string {
     <div class="walk">
       <p>${esc(report.walk.sentence)}</p>
       <p class="pin">${esc(report.walk.pin)}</p>
+      ${report.walk.also ? `<p class="pin also">${esc(report.walk.also)}</p>` : ""}
     </div>
   </div>`;
 }
@@ -388,90 +391,132 @@ function share(report: TabReport): string {
   </div>`;
 }
 
+const MAP_W = 320;
+const MAP_H = 280;
+
 function routeMap(report: TabReport): string {
-  const point = pointOnRoute(report.walk.fraction);
-  const showYou = report.walk.fraction >= 0.12 && report.walk.fraction < 0.98;
-  const labelLeft = point.x > 120;
-  const youX = labelLeft ? point.x - 10 : point.x + 12;
-  const anchor = labelLeft ? "end" : "start";
+  const walk = report.walk;
+  const journey = journeys.find((item) => item.id === walk.journeyId);
+  if (!journey) return "";
+  const frame = geoFrames[journey.id];
+  const box = frame?.box ?? boxAround(journey.path);
+  const at = (lat: number, lon: number) => project(lat, lon, box);
+  const points = journey.path.map(([lat, lon]) => at(lat, lon));
+  const line = points.map((point) => `${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" L ");
+  const path = `M ${line}`;
+  const you = pointAlong(points, walk.fraction);
+  const start = points[0] ?? { x: 0, y: 0 };
+  const end = points[points.length - 1] ?? start;
+  const loop = Math.hypot(end.x - start.x, end.y - start.y) < 4;
+  const land = (frame?.land ?? [])
+    .map((d) => `<path d="${d}" fill="#262d38" stroke="#3d4654" stroke-width="0.8"/>`)
+    .join("");
+  const labels = (frame?.labels ?? [])
+    .map(
+      (label) =>
+        `<text x="${label.x}" y="${label.y}" text-anchor="middle" fill="#484f58" font-size="9" font-weight="600" letter-spacing="1.5">${esc(label.text)}</text>`,
+    )
+    .join("");
+  const near = (journey.near ?? [])
+    .map((place) => {
+      const point = at(place.lat, place.lon);
+      const x = Math.min(MAP_W - 30, Math.max(30, point.x));
+      return `<circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="2.2" fill="#8b949e"/>
+    <text x="${x.toFixed(1)}" y="${(point.y > MAP_H - 20 ? point.y - 7 : point.y + 14).toFixed(1)}" text-anchor="middle" fill="#8b949e" font-size="9.5" font-weight="600" paint-order="stroke" stroke="#0d1117" stroke-width="3">${esc(place.name)}</text>`;
+    })
+    .join("");
+  const clear = (point: { x: number; y: number }) =>
+    Math.hypot(you.x - point.x, you.y - point.y) > 40;
+  const showYou = walk.fraction > 0 && walk.fraction < 1 && clear(start) && clear(end);
+  const youLeft = you.x > MAP_W / 2;
   const youText = showYou
-    ? `<text x="${youX.toFixed(1)}" y="${(point.y - 10).toFixed(1)}" text-anchor="${anchor}" fill="#d9f0a3" font-size="12" font-weight="700">${esc(report.walk.youLabel)}</text>
-    <text x="${youX.toFixed(1)}" y="${(point.y + 6).toFixed(1)}" text-anchor="${anchor}" fill="#8b949e" font-size="10" font-weight="600">${esc(report.walk.milesLabel)}</text>`
+    ? `<text x="${(you.x + (youLeft ? -11 : 11)).toFixed(1)}" y="${(you.y - 8).toFixed(1)}" text-anchor="${youLeft ? "end" : "start"}" fill="#d9f0a3" font-size="12" font-weight="700">${esc(walk.youLabel)}</text>
+    <text x="${(you.x + (youLeft ? -11 : 11)).toFixed(1)}" y="${(you.y + 6).toFixed(1)}" text-anchor="${youLeft ? "end" : "start"}" fill="#8b949e" font-size="10" font-weight="600">${esc(walk.milesLabel)}</text>`
     : "";
-  return `<svg class="route-map" viewBox="0 0 320 280" role="img" aria-label="${esc(report.walk.sentence)}">
+  const total = `${Math.round(walk.totalMiles).toLocaleString("en-US")} miles`;
+  const ends = loop
+    ? endLabel(start, `${walk.from} · ${total} round trip`)
+    : `${endLabel(start, walk.from)}${endLabel(end, `${walk.to} · ${total}`)}`;
+  const dash = walk.straight ? ' stroke-dasharray="1 9"' : "";
+  return `<svg class="route-map" viewBox="0 0 ${MAP_W} ${MAP_H}" role="img" aria-label="${esc(walk.sentence)}">
     <defs>
       <linearGradient id="routeGrad" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#440154"/>
         <stop offset="0.5" stop-color="#2a788e"/>
         <stop offset="1" stop-color="#c2e66b"/>
       </linearGradient>
+      <clipPath id="mapClip"><rect width="${MAP_W}" height="${MAP_H}" rx="10"/></clipPath>
     </defs>
-    <path d="M 52 36 C 88 72, 118 118, 152 152 C 188 190, 228 228, 258 248" fill="none" stroke="#30363d" stroke-width="7" stroke-linecap="round"/>
-    <path d="M 52 36 C 88 72, 118 118, 152 152 C 188 190, 228 228, 258 248" fill="none" stroke="url(#routeGrad)" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(2, report.walk.fraction * 100)} 100"/>
-    <circle cx="52" cy="36" r="5" fill="#8b949e"/>
-    <circle cx="258" cy="248" r="5" fill="#8b949e"/>
-    <circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="7" fill="#d9f0a3" stroke="#0d1117" stroke-width="3"/>
-    <text x="64" y="28" fill="#8b949e" font-size="12" font-weight="700">New York</text>
+    <g clip-path="url(#mapClip)">${land}${labels}</g>
+    <path d="${path}" fill="none" stroke="#0d1117" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"${dash}/>
+    <path d="${path}" fill="none" stroke="url(#routeGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="${Math.max(2, walk.fraction * 100).toFixed(1)} 100"/>
+    ${near}
+    <circle cx="${start.x.toFixed(1)}" cy="${start.y.toFixed(1)}" r="4.5" fill="#8b949e" stroke="#0d1117" stroke-width="2"/>
+    ${loop ? "" : `<circle cx="${end.x.toFixed(1)}" cy="${end.y.toFixed(1)}" r="4.5" fill="#8b949e" stroke="#0d1117" stroke-width="2"/>`}
+    <circle cx="${you.x.toFixed(1)}" cy="${you.y.toFixed(1)}" r="7" fill="#d9f0a3" stroke="#0d1117" stroke-width="3"/>
+    ${ends}
     ${youText}
-    <text x="168" y="268" fill="#8b949e" font-size="12" font-weight="700">Miami · ${report.walk.totalMiles.toLocaleString("en-US")} miles</text>
+    ${walk.straight ? `<text x="10" y="${MAP_H - 10}" fill="#6e7681" font-size="10" font-weight="600">Drawn as a straight line</text>` : ""}
   </svg>`;
 }
 
-function pointOnRoute(fraction: number): { x: number; y: number } {
-  const segments = [
-    [
-      [52, 36],
-      [88, 72],
-      [118, 118],
-      [152, 152],
-    ],
-    [
-      [152, 152],
-      [188, 190],
-      [228, 228],
-      [258, 248],
-    ],
-  ];
-  const samples: { x: number; y: number; d: number }[] = [];
-  let length = 0;
-  let previous: { x: number; y: number } | null = null;
-  for (const [p0, p1, p2, p3] of segments) {
-    if (!p0 || !p1 || !p2 || !p3) continue;
-    for (let step = 0; step <= 24; step += 1) {
-      const point = cubic(p0, p1, p2, p3, step / 24);
-      if (previous) length += Math.hypot(point.x - previous.x, point.y - previous.y);
-      samples.push({ ...point, d: length });
-      previous = point;
-    }
-  }
-  const target = Math.max(0, Math.min(1, fraction)) * length;
-  let hit = samples[0] ?? { x: 52, y: 36, d: 0 };
-  for (const sample of samples) {
-    if (sample.d <= target) hit = sample;
-  }
-  return hit;
+function endLabel(point: { x: number; y: number }, text: string): string {
+  const left = point.x > MAP_W * 0.55;
+  const below = point.y < 24;
+  const x = Math.min(MAP_W - 6, Math.max(6, point.x + (left ? -8 : 8)));
+  const y = below ? point.y + 18 : point.y - 9;
+  return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${left ? "end" : "start"}" fill="#e6edf3" font-size="12" font-weight="700" paint-order="stroke" stroke="#0d1117" stroke-width="3">${esc(text)}</text>`;
 }
 
-function cubic(
-  p0: number[],
-  p1: number[],
-  p2: number[],
-  p3: number[],
-  t: number,
+function boxAround(path: [number, number][]): [number, number, number, number] {
+  const lats = path.map(([lat]) => lat);
+  const lons = path.map(([, lon]) => lon);
+  const pad = 0.5;
+  return [
+    Math.min(...lons) - pad,
+    Math.min(...lats) - pad,
+    Math.max(...lons) + pad,
+    Math.max(...lats) + pad,
+  ];
+}
+
+function project(
+  lat: number,
+  lon: number,
+  [west, south, east, north]: [number, number, number, number],
 ): { x: number; y: number } {
-  const u = 1 - t;
   return {
-    x:
-      u * u * u * (p0[0] ?? 0) +
-      3 * u * u * t * (p1[0] ?? 0) +
-      3 * u * t * t * (p2[0] ?? 0) +
-      t * t * t * (p3[0] ?? 0),
-    y:
-      u * u * u * (p0[1] ?? 0) +
-      3 * u * u * t * (p1[1] ?? 0) +
-      3 * u * t * t * (p2[1] ?? 0) +
-      t * t * t * (p3[1] ?? 0),
+    x: ((lon - west) / (east - west)) * MAP_W,
+    y: ((north - lat) / (north - south)) * MAP_H,
   };
+}
+
+function pointAlong(
+  points: { x: number; y: number }[],
+  fraction: number,
+): { x: number; y: number } {
+  const first = points[0] ?? { x: 0, y: 0 };
+  const lengths: number[] = [];
+  let total = 0;
+  for (let index = 1; index < points.length; index += 1) {
+    const a = points[index - 1] ?? first;
+    const b = points[index] ?? first;
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    lengths.push(length);
+    total += length;
+  }
+  let target = Math.max(0, Math.min(1, fraction)) * total;
+  for (let index = 1; index < points.length; index += 1) {
+    const length = lengths[index - 1] ?? 0;
+    const a = points[index - 1] ?? first;
+    const b = points[index] ?? first;
+    if (target <= length && length > 0) {
+      const t = target / length;
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    }
+    target -= length;
+  }
+  return points[points.length - 1] ?? first;
 }
 
 function heatmap(report: TabReport): string {

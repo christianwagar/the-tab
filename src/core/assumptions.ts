@@ -28,25 +28,10 @@ export const assumptions = {
   comparisonCount: 5,
   comparisonMaxPerKind: 2,
 
-  /** Walk equivalence for the hours card. Miles = hours × walkingMph. */
+  /** Walk equivalence for the hours card. Miles = hours × walkingMph. Routes live in data/journeys.ts. */
   walkingMph: 3,
-  routeMiles: 1280,
   /** Call the walk "halfway" when the fraction of the route falls in this band. */
   halfwayBand: [0.45, 0.55] as [number, number],
-  route: [
-    { miles: 0, place: "New York" },
-    { miles: 95, place: "Philadelphia" },
-    { miles: 190, place: "Baltimore" },
-    { miles: 225, place: "Washington, D.C." },
-    { miles: 340, place: "Richmond, Virginia" },
-    { miles: 450, place: "Raleigh, North Carolina" },
-    { miles: 530, place: "Fayetteville, North Carolina" },
-    { miles: 640, place: "Columbia, South Carolina" },
-    { miles: 790, place: "Savannah, Georgia" },
-    { miles: 980, place: "Jacksonville, Florida" },
-    { miles: 1150, place: "West Palm Beach, Florida" },
-    { miles: 1280, place: "Miami" },
-  ],
 
   /**
    * A chat is abandoned when the user never followed up.
