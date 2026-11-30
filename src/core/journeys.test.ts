@@ -13,6 +13,10 @@ const short: Journey = {
   again: "the Short Path",
   miles: 30,
   kind: "trail",
+  path: [
+    [0, 0],
+    [1, 1],
+  ],
   source: { name: "Made-up source", url: "https://example.com/short" },
 };
 const long: Journey = {

@@ -877,5 +877,5 @@ function walkNote(walk: TabReport["walk"]): string {
   const flightNote = walk.also?.includes("flights")
     ? ` Flights count ${formatDuration(flight.hours)} each, ${flight.source.name}'s modeled nonstop time.`
     : "";
-  return `The map uses ${walk.journey}, ${Math.round(walk.totalMiles).toLocaleString("en-US")} miles${shape}${source}, the famous route your hours fill best.${flightNote}`;
+  return `The map uses ${walk.journey}, ${Math.round(walk.totalMiles).toLocaleString("en-US")} miles${shape}${source}, the famous route your hours fill best. Map outlines: Natural Earth. The line joins towns along the route, not the exact path.${flightNote}`;
 }
