@@ -58,6 +58,11 @@ export function exampleReport(): TabReport {
       { label: "Analysis", pct: 9, count: 217, color: "#2a788e" },
       { label: "Learning", pct: 5, count: 121, color: "#414487" },
     ],
+    writingTopics: [
+      { label: "Sales emails", phrase: "on sales emails", hours: 28, chats: 410 },
+      { label: "Replying to customers", phrase: "replying to customers", hours: 14, chats: 260 },
+      { label: "Team updates", phrase: "on team updates", hours: 7, chats: 120 },
+    ],
     models: [
       { name: "Claude Sonnet", hours: 89, tokens: 19_100_000, tier: "standard", mark: "claude" },
       { name: "GPT-5", hours: 62, tokens: 14_800_000, tier: "premium", mark: "openai" },
@@ -210,8 +215,11 @@ function exampleDeep(comparisons: Comparison[], daily: DayCount[]): TabReport["d
         ["Research", "435 chats · 18%"],
         ["Analysis", "217 chats · 9%"],
         ["Learning", "121 chats · 5%"],
+        ["Writing: sales emails", "about 28 hours · 410 chats"],
+        ["Writing: replying to customers", "about 14 hours · 260 chats"],
+        ["Writing: team updates", "about 7 hours · 120 chats"],
       ],
-      note: "Personality is the top use case, named. It is not a compliment. Here it says where right-sizing will matter most: email.",
+      note: "Personality is the top use case, named. It is not a compliment. Here it says where right-sizing will matter most: email. Writing topics are estimated from whole-word keywords in the title and first message, like prospect, pitch and pricing for sales emails. Hours split each session by its messages. Nothing you wrote is shown.",
       fn: "",
     },
     models: {

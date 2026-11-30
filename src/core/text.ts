@@ -175,6 +175,31 @@ export function classifyText(
   return { category: best, email };
 }
 
+export type WritingTopic = keyof Assumptions["writingTopics"];
+
+/** Which writing topic a chat is about, from whole-word keyword hits. Null when none match. */
+export function writingTopicFor(
+  title: string,
+  prompt: string,
+  config: Assumptions = assumptions,
+): WritingTopic | null {
+  const text = `${title}\n${prompt}`.toLowerCase();
+  let best: WritingTopic | null = null;
+  let bestScore = 0;
+  for (const topic of Object.keys(config.writingTopics) as WritingTopic[]) {
+    let score = 0;
+    for (const term of config.writingTopics[topic].terms) {
+      const escaped = term.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (new RegExp(`(?:^|[^a-z0-9])${escaped}(?:[^a-z0-9]|$)`).test(text)) score += 1;
+    }
+    if (score > bestScore) {
+      best = topic;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
 const TIER_RANK: Record<ModelTier, number> = { unknown: 0, fast: 1, standard: 2, premium: 3 };
 
 export function higherTier(a: ModelTier, b: ModelTier): ModelTier {
