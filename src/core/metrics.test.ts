@@ -215,6 +215,10 @@ describe("categories, outcomes, and cost", () => {
     expect(report.totalSpend).toBe(20);
     expect(report.costPerUseful).toBe("$20.00");
     expect(report.tokensFootnote).toBeNull();
+    expect(report.deep.value.rows).toContainEqual([
+      "Cost per useful outcome",
+      "$20.00 ÷ 1 = $20.00",
+    ]);
   });
 });
 

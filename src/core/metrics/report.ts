@@ -777,6 +777,14 @@ function deepSheets(
             ["Re-asks", `${report.funnel.reaskCount} · ${report.funnel.reaskPct}%`],
             ["Useful outcomes", String(report.funnel.useful)],
             ["Spend", report.totalSpendLabel ?? "Not in the files"],
+            ...(report.costPerUseful && report.totalSpendLabel
+              ? [
+                  [
+                    "Cost per useful outcome",
+                    `${report.totalSpendLabel} ÷ ${report.funnel.useful} = ${report.costPerUseful}`,
+                  ] as [string, string],
+                ]
+              : []),
           ]
         : [["Conversations", "None to score"]],
       note: report.funnel.available
