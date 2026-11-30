@@ -1,6 +1,23 @@
 import type { Assumptions } from "../assumptions";
-import type { Category, MarkId, ModelTier, Outcome, SourceId, TabEvent, TaskComplexity } from "../types";
-import { classifyText, complexityFor, displayModel, higherTier, jaccard, markFor, sourceMark, tokensOf } from "../text";
+import type {
+  Category,
+  MarkId,
+  ModelTier,
+  Outcome,
+  SourceId,
+  TabEvent,
+  TaskComplexity,
+} from "../types";
+import {
+  classifyText,
+  complexityFor,
+  displayModel,
+  higherTier,
+  jaccard,
+  markFor,
+  sourceMark,
+  tokensOf,
+} from "../text";
 
 export interface Conversation {
   id: string;
@@ -80,7 +97,10 @@ export function analyzeEvents(
   }
 
   for (const event of loose) {
-    const classified = event.promptChars > 0 ? classifyText(event.title, event.prompt, config) : { category: "other" as Category, email: false };
+    const classified =
+      event.promptChars > 0
+        ? classifyText(event.title, event.prompt, config)
+        : { category: "other" as Category, email: false };
     const category = defaultCategory(classified.category, event.source);
     enriched.push({
       ...event,
@@ -122,7 +142,11 @@ function pickModel(events: TabEvent[]): { model: string | null; tier: ModelTier;
   let bestName: string | null = null;
   let best: { count: number; tier: ModelTier; mark: MarkId } | null = null;
   for (const [name, info] of counts) {
-    if (!best || rank(info.tier) > rank(best.tier) || (info.tier === best.tier && info.count > best.count)) {
+    if (
+      !best ||
+      rank(info.tier) > rank(best.tier) ||
+      (info.tier === best.tier && info.count > best.count)
+    ) {
       best = info;
       bestName = name;
     }
@@ -148,18 +172,24 @@ function rank(tier: ModelTier): number {
 
 export function markReasks(conversations: Conversation[], config: Assumptions): void {
   const parent = conversations.map((_, index) => index);
-  const find = (index: number): number => (parent[index] === index ? index : (parent[index] = find(parent[index] ?? index)));
+  const find = (index: number): number =>
+    parent[index] === index ? index : (parent[index] = find(parent[index] ?? index));
   const unite = (left: number, right: number) => {
     const a = find(left);
     const b = find(right);
     if (a !== b) parent[a] = b;
   };
 
-  const tokenLists = conversations.map((conversation) => tokensOf(`${conversation.title} ${conversation.prompt}`, config));
+  const tokenLists = conversations.map((conversation) =>
+    tokensOf(`${conversation.title} ${conversation.prompt}`, config),
+  );
 
   const exact = new Map<string, number[]>();
   conversations.forEach((conversation, index) => {
-    const text = (conversation.title || conversation.prompt).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const text = (conversation.title || conversation.prompt)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
     if (text.length < 12) return;
     const key = `${conversation.source}|${text}`;
     const list = exact.get(key) ?? [];
@@ -195,7 +225,8 @@ export function markReasks(conversations: Conversation[], config: Assumptions): 
         if (seen.has(key)) continue;
         seen.add(key);
         if (conversations[left]?.source !== conversations[right]?.source) continue;
-        if (jaccard(tokenLists[left] ?? [], tokenLists[right] ?? []) >= config.reaskJaccard) unite(left, right);
+        if (jaccard(tokenLists[left] ?? [], tokenLists[right] ?? []) >= config.reaskJaccard)
+          unite(left, right);
       }
     }
   }
@@ -209,7 +240,9 @@ export function markReasks(conversations: Conversation[], config: Assumptions): 
   });
   for (const indexes of groups.values()) {
     if (indexes.length < 2) continue;
-    const ordered = [...indexes].sort((a, b) => (conversations[a]?.startedAt ?? "").localeCompare(conversations[b]?.startedAt ?? ""));
+    const ordered = [...indexes].sort((a, b) =>
+      (conversations[a]?.startedAt ?? "").localeCompare(conversations[b]?.startedAt ?? ""),
+    );
     for (const index of ordered.slice(1)) {
       const conversation = conversations[index];
       if (conversation) conversation.reask = true;

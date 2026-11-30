@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Privacy report
+    url: https://github.com/christianwagar/the-tab/security/advisories/new
+    about: Tell us in private if an export leaves the browser. Do not paste a real file into a public issue. See SECURITY.md.

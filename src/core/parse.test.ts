@@ -38,7 +38,9 @@ describe("Claude export", () => {
     expect(dns.map((event) => event.role)).toEqual(["user", "assistant", "user"]);
     expect(dns[0]?.title).toBe("Explain how DNS works");
     expect(dns[0]?.prompt).toContain("DNS");
-    expect(dns.every((event) => event.model == null && event.tokens == null && event.costUsd == null)).toBe(true);
+    expect(
+      dns.every((event) => event.model == null && event.tokens == null && event.costUsd == null),
+    ).toBe(true);
     const bug = parsed.events.filter((event) => event.conversationId === "claude-bug");
     expect(bug).toHaveLength(1);
     expect(bug[0]?.prompt).toContain("TypeScript");
@@ -66,7 +68,8 @@ describe("Cursor CSV", () => {
   });
 
   it("sums token columns only when there is no total", () => {
-    const csv = "Date,Model,Input Tokens,Output Tokens,Cost\n2026-05-01T12:00:00.000Z,gpt-4o-mini,10,5,-\n";
+    const csv =
+      "Date,Model,Input Tokens,Output Tokens,Cost\n2026-05-01T12:00:00.000Z,gpt-4o-mini,10,5,-\n";
     const parsed = parseExport("partial.csv", new TextEncoder().encode(csv));
     expect(parsed.events[0]?.tokens).toBe(15);
     expect(parsed.events[0]?.modelTier).toBe("fast");

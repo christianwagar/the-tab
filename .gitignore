@@ -1,6 +1,25 @@
-node_modules
-dist
-.DS_Store
-*.local
+# dependencies
+node_modules/
+
+# build
+dist/
+.vite/
+*.tsbuildinfo
+
+# wrangler
+.wrangler/
+
+# env and local overrides
 .env
 .env.*
+*.local
+
+# logs and coverage
+*.log
+npm-debug.log*
+coverage/
+
+# os and editors
+.DS_Store
+Thumbs.db
+.idea/

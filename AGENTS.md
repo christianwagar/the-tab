@@ -23,14 +23,15 @@ This is a static Vite site plus a DOM-free core. Christian Wagar owns the repo. 
 npm install
 npm test
 npm run build
+npm run format:check
 npm run dev
 ```
 
-Node 22 or newer. The build output is `dist/`.
+Node 22 or newer (see `.nvmrc`). The build output is `dist/`.
 
 ## Checks
 
-Before you finish a change, run `npm test` and `npm run build`. GitHub Actions does the same on pull requests.
+Before you finish a change, run `npm run format:check`, `npm test`, and `npm run build`. GitHub Actions runs all three on every pull request. `npm run format` writes Prettier's layout.
 
 ## Tone of the copy
 

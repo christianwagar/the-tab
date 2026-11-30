@@ -52,6 +52,10 @@ function closeSession(source: SourceId, events: TabEvent[], config: Assumptions)
   const start = events[0]?.timestamp ?? "";
   const end = events[events.length - 1]?.timestamp ?? start;
   const span = (new Date(end).getTime() - new Date(start).getTime()) / 60_000;
-  const minutes = clamp(Number.isFinite(span) ? span : 0, config.sessionFloorMinutes, config.sessionCapMinutes);
+  const minutes = clamp(
+    Number.isFinite(span) ? span : 0,
+    config.sessionFloorMinutes,
+    config.sessionCapMinutes,
+  );
   return { source, start, end, minutes, events };
 }

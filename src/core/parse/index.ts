@@ -47,10 +47,14 @@ function parseZip(fileName: string, bytes: Uint8Array): ParsedExport {
     recognized += 1;
     const parsed = parseOne(name, data);
     if (parsed.events.length === 0 && parsed.issues.length > 0) {
-      issues.push(...parsed.issues.map((issue) => ({ ...issue, file: `${fileName} → ${issue.file}` })));
+      issues.push(
+        ...parsed.issues.map((issue) => ({ ...issue, file: `${fileName} → ${issue.file}` })),
+      );
     } else {
       events.push(...parsed.events);
-      issues.push(...parsed.issues.map((issue) => ({ ...issue, file: `${fileName} → ${issue.file}` })));
+      issues.push(
+        ...parsed.issues.map((issue) => ({ ...issue, file: `${fileName} → ${issue.file}` })),
+      );
     }
   }
 
@@ -78,7 +82,10 @@ function parseOne(fileName: string, bytes: Uint8Array): ParsedExport {
   } catch {
     if (looksLikeJsonl(text)) return parseClaudeCode(fileName, text);
     if (lower.endsWith(".csv") || looksLikeCsv(text)) return parseCursor(fileName, text);
-    return { events: [], issues: [{ file: fileName, message: "This file is not JSON or CSV we can read." }] };
+    return {
+      events: [],
+      issues: [{ file: fileName, message: "This file is not JSON or CSV we can read." }],
+    };
   }
 
   if (Array.isArray(data) && data.length === 0) {
@@ -87,7 +94,9 @@ function parseOne(fileName: string, bytes: Uint8Array): ParsedExport {
   if (looksLikeChatGpt(data)) return parseChatGpt(fileName, data);
   if (looksLikeClaude(data)) return parseClaude(fileName, data);
   if (looksLikeClaudeCodeJson(data)) {
-    const jsonl = Array.isArray(data) ? data.map((entry) => JSON.stringify(entry)).join("\n") : text;
+    const jsonl = Array.isArray(data)
+      ? data.map((entry) => JSON.stringify(entry)).join("\n")
+      : text;
     return parseClaudeCode(fileName, jsonl);
   }
   return {
@@ -105,7 +114,9 @@ function parseOne(fileName: string, bytes: Uint8Array): ParsedExport {
 function looksLikeChatGpt(data: unknown): boolean {
   const list = Array.isArray(data)
     ? data
-    : data && typeof data === "object" && Array.isArray((data as Record<string, unknown>).conversations)
+    : data &&
+        typeof data === "object" &&
+        Array.isArray((data as Record<string, unknown>).conversations)
       ? ((data as Record<string, unknown>).conversations as unknown[])
       : data && typeof data === "object"
         ? [data]
@@ -143,12 +154,18 @@ function looksLikeCsv(text: string): boolean {
 
 function isZip(fileName: string, bytes: Uint8Array): boolean {
   if (fileName.toLowerCase().endsWith(".zip")) return true;
-  return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && (bytes[2] === 0x03 || bytes[2] === 0x05);
+  return (
+    bytes.length >= 4 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    (bytes[2] === 0x03 || bytes[2] === 0x05)
+  );
 }
 
 function isDataFile(name: string): boolean {
   const base = name.split("/").pop() ?? name;
-  if (!base || name.endsWith("/") || base.startsWith(".") || name.includes("__MACOSX")) return false;
+  if (!base || name.endsWith("/") || base.startsWith(".") || name.includes("__MACOSX"))
+    return false;
   return /\.(json|jsonl|csv|txt)$/i.test(base);
 }
 
