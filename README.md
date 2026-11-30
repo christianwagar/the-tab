@@ -56,7 +56,7 @@ AI is a tool, not the solution.
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
   exportFile["Export file"] --> parser["Browser parser"]
   parser --> events["Normalized events"]
   events --> metrics["Metrics"]
