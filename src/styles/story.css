@@ -230,7 +230,8 @@
   left: 50%;
   bottom: 18px;
   transform: translateX(-50%);
-  z-index: 9;
+  /* Above the detail sheet, so Hide detail can be clicked. */
+  z-index: 14;
   border: 1px solid var(--line);
   background: var(--bg-2);
   color: var(--text);
@@ -1210,6 +1211,8 @@ h2.display {
 
 .sheet.on {
   transform: none;
+  /* Room for the Hide detail button, which stays clickable over the sheet. */
+  padding-bottom: 72px;
 }
 
 .sheet .handle {
