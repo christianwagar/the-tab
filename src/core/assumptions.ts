@@ -18,6 +18,16 @@ export const assumptions = {
   /** Sessions are split per product. Two tools open at once do not merge into one hour. */
   sessionPerSource: true,
 
+  /**
+   * "That's like watching The Odyssey 74 times." A comparison is offered only
+   * when the count falls in comparisonTimes, and counts inside comparisonSweetSpot
+   * read best, so they rank first. The hours card rotates through the top few.
+   */
+  comparisonTimes: [1.5, 300] as [number, number],
+  comparisonSweetSpot: [2, 40] as [number, number],
+  comparisonCount: 5,
+  comparisonMaxPerKind: 2,
+
   /** Walk equivalence for the hours card. Miles = hours × walkingMph. */
   walkingMph: 3,
   routeMiles: 1280,

@@ -1,7 +1,8 @@
 import { assumptions } from "./assumptions";
 import { localDayKeyFromDate } from "./format";
 import { walkFromHours } from "./metrics/activity";
-import type { DayCount, TabReport } from "./types";
+import { pickComparisons } from "./metrics/comparisons";
+import type { Comparison, DayCount, TabReport } from "./types";
 
 /**
  * The approved example story. Numbers are illustration, labeled on every card.
@@ -9,6 +10,7 @@ import type { DayCount, TabReport } from "./types";
  */
 export function exampleReport(): TabReport {
   const walk = walkFromHours(212, assumptions);
+  const comparisons = pickComparisons(212, 2026, assumptions);
   const daily = exampleDays();
   const tools: TabReport["tools"] = [
     { id: "claude", name: "Claude", hours: 94, color: "#d9f0a3", mark: "claude" },
@@ -22,6 +24,7 @@ export function exampleReport(): TabReport {
     hours: 212,
     hoursNote: `Example data. The live tab models hours the same way: messages within ${assumptions.sessionGapMinutes} minutes are one session, at least ${assumptions.sessionFloorMinutes} minutes and at most ${assumptions.sessionCapMinutes}.`,
     tools,
+    comparisons,
     walk,
     chats: 2416,
     chatNoun: "chats",
@@ -119,11 +122,11 @@ export function exampleReport(): TabReport {
       "If you're counting tokens: 48.2 million this year. That is a footnote, not the headline.",
     limits: ["This is example data. Your files are not involved."],
     droppedEvents: 0,
-    deep: exampleDeep(),
+    deep: exampleDeep(comparisons),
   };
 }
 
-function exampleDeep(): TabReport["deep"] {
+function exampleDeep(comparisons: Comparison[]): TabReport["deep"] {
   return {
     welcome: {
       q: "The questions every AI buyer is asking",
@@ -147,6 +150,12 @@ function exampleDeep(): TabReport["deep"] {
         ["Gemini", "18 hours"],
         ["Average day", "35 minutes"],
         ["Active days", "186 of 365"],
+        ...comparisons
+          .slice(0, 3)
+          .map(
+            (comparison) =>
+              [comparison.label, `${comparison.math} (${comparison.source})`] as [string, string],
+          ),
       ],
       note: "Time is the headline because it is easy to feel. Walking math: 212 hours times about 3 mph is 636 miles, roughly halfway from New York to Miami.",
       fn: "If you're counting tokens: 48.2 million this year. That is a footnote, not the headline.",

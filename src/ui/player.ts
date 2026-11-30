@@ -5,6 +5,8 @@ import { exportShareCard } from "./share";
 
 let report: TabReport | null = null;
 let index = 0;
+/** How many times a story has opened on this page. The hours card rotates its comparison on each replay. */
+let plays = -1;
 let deepOpen = false;
 let grid = false;
 let onKey: ((event: KeyboardEvent) => void) | null = null;
@@ -12,6 +14,7 @@ let touchX: number | null = null;
 
 export function openStory(next: TabReport): void {
   report = next;
+  plays += 1;
   index = 0;
   deepOpen = false;
   grid = false;
@@ -87,7 +90,7 @@ function mountCards(): void {
   const cards = document.getElementById("tab-cards");
   if (!cards || !report) return;
   cards.innerHTML = CARD_ORDER.map((id, cardIndex) =>
-    cardArticle(report as TabReport, id, cardIndex === index),
+    cardArticle(report as TabReport, id, cardIndex === index, plays),
   ).join("");
 }
 
@@ -157,7 +160,7 @@ function setGrid(open: boolean): void {
     <div class="card-grid">
       ${CARD_ORDER.map(
         (id, cardIndex) =>
-          `<div class="grid-item"><div class="grid-cap">${CARD_CAPS[cardIndex] ?? ""}</div><div class="grid-frame" data-fit><div class="grid-scale">${cardArticle(report as TabReport, id, true)}</div></div></div>`,
+          `<div class="grid-item"><div class="grid-cap">${CARD_CAPS[cardIndex] ?? ""}</div><div class="grid-frame" data-fit><div class="grid-scale">${cardArticle(report as TabReport, id, true, plays)}</div></div></div>`,
       ).join("")}
     </div>
   `;
