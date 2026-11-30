@@ -11,6 +11,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "deploy": "wrangler deploy",
     "test": "vitest run"
   },
   "exports": {
@@ -23,6 +24,7 @@
     "@types/node": "^22.15.3",
     "typescript": "^5.7.3",
     "vite": "^6.2.0",
-    "vitest": "^3.0.9"
+    "vitest": "^3.0.9",
+    "wrangler": "^4.169.1"
   }
 }
