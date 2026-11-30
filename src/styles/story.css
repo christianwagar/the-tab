@@ -309,6 +309,11 @@ h2.display {
   font-size: 64px;
 }
 
+.welcome-hours {
+  font-size: clamp(64px, 16vw, 88px);
+  line-height: 0.85;
+}
+
 .share-sub {
   margin: 8px 0 0;
   font-size: 17px;
@@ -1395,6 +1400,9 @@ h2.display {
   .welcome-title,
   .share-title {
     font-size: 46px;
+  }
+  .welcome-hours {
+    font-size: 64px;
   }
   .donut-wrap {
     grid-template-columns: 120px 1fr;

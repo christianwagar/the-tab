@@ -90,13 +90,15 @@ function welcome(report: TabReport): string {
         )
         .join("")
     : `<p class="fine">No tools in this file yet.</p>`;
+  const parts = durationParts(report.hours);
   return `<div class="card-body">
     <div>
-      <p class="welcome-kicker">Welcome to</p>
-      <h1 class="display welcome-title"><em>’26</em> —<br>The Tab</h1>
+      <p class="welcome-kicker">Your year with AI</p>
+      <div class="display welcome-hours">${esc(parts.value)}</div>
+      <div class="hours-unit">${esc(parts.unit)}</div>
     </div>
     <p class="welcome-tag">Finding value in the volume.</p>
-    <p class="welcome-sub">Here's your tab. What you spent time on, and what was actually useful.</p>
+    <p class="welcome-sub">This is the short version. Dig deeper has the extra detail.</p>
     <div class="fill">
       <div class="stack-label">Your AI stack</div>
       <div class="stack-rows">${rows}</div>

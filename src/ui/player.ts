@@ -65,7 +65,7 @@ function renderShell(): void {
           <div class="cards" id="tab-cards"></div>
           <button type="button" class="hit prev" id="tab-prev" aria-label="Previous card"></button>
           <button type="button" class="hit next" id="tab-next" aria-label="Next card"></button>
-          <button type="button" class="dig" id="tab-dig">Dig deeper</button>
+          <button type="button" class="dig" id="tab-dig" aria-expanded="false">Dig deeper</button>
           <div class="sheet-bg" id="tab-sheet-bg"></div>
           <aside class="sheet" id="tab-sheet" role="dialog" aria-modal="true" aria-labelledby="tab-sheet-title">
             <div class="handle"></div>
@@ -78,7 +78,7 @@ function renderShell(): void {
           </aside>
         </div>
       </div>
-      <p class="hint">Tap the edges, swipe, or use the arrow keys. D opens Dig deeper.</p>
+      <p class="hint">Tap the edges, swipe, or use the arrow keys. Dig deeper is optional detail.</p>
     </div>
     <div class="grid-page" id="tab-grid"></div>
   `;
@@ -146,6 +146,11 @@ function setDeep(open: boolean): void {
   deepOpen = open;
   document.getElementById("tab-sheet")?.classList.toggle("on", open);
   document.getElementById("tab-sheet-bg")?.classList.toggle("on", open);
+  const button = document.getElementById("tab-dig");
+  if (button) {
+    button.textContent = open ? "Hide detail" : "Dig deeper";
+    button.setAttribute("aria-expanded", open ? "true" : "false");
+  }
   if (open) fillSheet();
 }
 

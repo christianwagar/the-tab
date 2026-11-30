@@ -6,12 +6,15 @@ import { parseChatGpt } from "./chatgpt";
 import { looksLikeClaude, parseClaude } from "./claude";
 import { parseClaudeCode } from "./claude-code";
 import { parseCursor } from "./cursor";
+import { wrongFileMessage } from "./file-kind";
 
 /**
  * Read export files in the browser. Bytes stay in this function.
  * Nothing here sends a request.
  */
 export function parseExport(fileName: string, bytes: Uint8Array): ParsedExport {
+  const wrong = wrongFileMessage(fileName, bytes);
+  if (wrong) return { events: [], issues: [{ file: fileName, message: wrong }] };
   try {
     if (isZip(fileName, bytes)) return parseZip(fileName, bytes);
     return parseOne(fileName, bytes);

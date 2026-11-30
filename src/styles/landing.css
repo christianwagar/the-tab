@@ -196,6 +196,14 @@
   color: var(--muted);
 }
 
+.sample-note {
+  margin: 14px 0 0;
+  max-width: 46ch;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
 .promise {
   display: flex;
   gap: 10px;
@@ -532,8 +540,16 @@
   color: var(--muted);
 }
 
+.drop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
 .drop .text-link {
-  margin-left: 16px;
+  display: inline-block;
+  margin: 14px 0 0;
 }
 
 .paste {
@@ -834,6 +850,22 @@
 
   .top-nav a:not(.top-source) {
     display: none;
+  }
+
+  .hero-title {
+    font-size: clamp(64px, 22vw, 92px);
+  }
+
+  .hero .actions,
+  .drop-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero .actions .go,
+  .hero .actions .text-link,
+  .drop-actions .go {
+    text-align: center;
   }
 
   .hero,
