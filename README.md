@@ -1,4 +1,4 @@
-# ’26 — The Tab
+# The Tab
 
 <img src="docs/banner.png" alt="’26 — The Tab. Time and value over tokens." width="100%">
 
