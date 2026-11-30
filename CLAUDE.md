@@ -8,4 +8,4 @@ Follow `AGENTS.md`. The short version:
 - Do not invent prices. A `-` in a Cursor CSV is included usage.
 - Label any savings figure "Modeled, not metered." Hours are modeled from message gaps, not a timer.
 - Use the synthetic fixtures. Do not commit real exports.
-- Run `npm test` and `npm run build` before you hand work back. Both must pass. Output of the build is `dist/`.
+- Run `npm run format:check`, `npm test`, and `npm run build` before you hand work back. All three must pass. Output of the build is `dist/`.

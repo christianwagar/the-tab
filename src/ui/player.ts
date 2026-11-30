@@ -86,7 +86,9 @@ function renderShell(): void {
 function mountCards(): void {
   const cards = document.getElementById("tab-cards");
   if (!cards || !report) return;
-  cards.innerHTML = CARD_ORDER.map((id, cardIndex) => cardArticle(report as TabReport, id, cardIndex === index)).join("");
+  cards.innerHTML = CARD_ORDER.map((id, cardIndex) =>
+    cardArticle(report as TabReport, id, cardIndex === index),
+  ).join("");
 }
 
 function renderProgress(): void {
@@ -120,7 +122,9 @@ function fillSheet(): void {
   if (q) q.textContent = sheet.q;
   if (title) title.textContent = sheet.title;
   if (list) {
-    list.innerHTML = sheet.rows.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
+    list.innerHTML = sheet.rows
+      .map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`)
+      .join("");
   }
   if (note) note.textContent = sheet.note;
   if (fn) {
@@ -152,7 +156,8 @@ function setGrid(open: boolean): void {
     </div>
     <div class="card-grid">
       ${CARD_ORDER.map(
-        (id, cardIndex) => `<div class="grid-item"><div class="grid-cap">${CARD_CAPS[cardIndex] ?? ""}</div><div class="grid-frame" data-fit><div class="grid-scale">${cardArticle(report as TabReport, id, true)}</div></div></div>`,
+        (id, cardIndex) =>
+          `<div class="grid-item"><div class="grid-cap">${CARD_CAPS[cardIndex] ?? ""}</div><div class="grid-frame" data-fit><div class="grid-scale">${cardArticle(report as TabReport, id, true)}</div></div></div>`,
       ).join("")}
     </div>
   `;
@@ -185,20 +190,28 @@ function bind(): void {
   document.getElementById("tab-sheet-close")?.addEventListener("click", () => setDeep(false));
   document.getElementById("tab-cards")?.addEventListener("click", onShareClick);
   const screen = document.getElementById("tab-screen");
-  screen?.addEventListener("touchstart", (event) => {
-    touchX = event.changedTouches[0]?.screenX ?? null;
-  }, { passive: true });
-  screen?.addEventListener("touchend", (event) => {
-    if (touchX == null) return;
-    const dx = (event.changedTouches[0]?.screenX ?? touchX) - touchX;
-    touchX = null;
-    if (Math.abs(dx) < 40) return;
-    if (deepOpen) {
-      setDeep(false);
-      return;
-    }
-    show(index + (dx < 0 ? 1 : -1), true);
-  }, { passive: true });
+  screen?.addEventListener(
+    "touchstart",
+    (event) => {
+      touchX = event.changedTouches[0]?.screenX ?? null;
+    },
+    { passive: true },
+  );
+  screen?.addEventListener(
+    "touchend",
+    (event) => {
+      if (touchX == null) return;
+      const dx = (event.changedTouches[0]?.screenX ?? touchX) - touchX;
+      touchX = null;
+      if (Math.abs(dx) < 40) return;
+      if (deepOpen) {
+        setDeep(false);
+        return;
+      }
+      show(index + (dx < 0 ? 1 : -1), true);
+    },
+    { passive: true },
+  );
   onKey = (event: KeyboardEvent) => {
     const root = document.getElementById("tab-story");
     if (!root || root.hidden) return;

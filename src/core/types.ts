@@ -14,13 +14,7 @@ export type SourceId = "chatgpt" | "claude" | "cursor" | "claude-code";
 export type ModelTier = "premium" | "standard" | "fast" | "unknown";
 
 export type Category =
-  | "writing"
-  | "coding"
-  | "research"
-  | "analysis"
-  | "advice"
-  | "learning"
-  | "other";
+  "writing" | "coding" | "research" | "analysis" | "advice" | "learning" | "other";
 
 export type TaskComplexity = "simple" | "hard" | "unknown";
 

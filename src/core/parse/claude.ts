@@ -10,7 +10,10 @@ import { capPrompt, toIso } from "../text";
 export function parseClaude(file: string, data: unknown): ParsedExport {
   const list = conversationList(data);
   if (!list) {
-    return { events: [], issues: [{ file, message: "This does not look like a Claude conversations export." }] };
+    return {
+      events: [],
+      issues: [{ file, message: "This does not look like a Claude conversations export." }],
+    };
   }
   if (list.length === 0) {
     return { events: [], issues: [{ file, message: "No conversations in this Claude export." }] };
@@ -38,12 +41,17 @@ export function parseClaude(file: string, data: unknown): ParsedExport {
       const role = roleOf(record);
       const text = textOf(record);
       const timestamp =
-        toIso(record.created_at) || toIso(record.createdAt) || toIso(record.timestamp) || toIso(record.create_time) || convTime;
+        toIso(record.created_at) ||
+        toIso(record.createdAt) ||
+        toIso(record.timestamp) ||
+        toIso(record.create_time) ||
+        convTime;
       if (!timestamp) {
         skipped += 1;
         continue;
       }
-      const promptFields = !capturedPrompt && role === "user" ? capPrompt(text) : { prompt: "", promptChars: 0 };
+      const promptFields =
+        !capturedPrompt && role === "user" ? capPrompt(text) : { prompt: "", promptChars: 0 };
       if (role === "user" && text.trim()) capturedPrompt = true;
       events.push({
         source: "claude",
@@ -119,7 +127,11 @@ function textOf(message: Record<string, unknown>): string {
     return content
       .map((part) => {
         if (typeof part === "string") return part;
-        if (part && typeof part === "object" && typeof (part as Record<string, unknown>).text === "string") {
+        if (
+          part &&
+          typeof part === "object" &&
+          typeof (part as Record<string, unknown>).text === "string"
+        ) {
           return (part as Record<string, unknown>).text as string;
         }
         return "";

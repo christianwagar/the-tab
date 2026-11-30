@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="bannerTitle bannerDesc">
+  <title id="bannerTitle">’26 — The Tab</title>
+  <desc id="bannerDesc">Time and value over tokens.</desc>
+  <rect width="1280" height="360" fill="#0d1117"/>
+  <text x="72" y="112" fill="#c2e66b" font-family="DM Sans, Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2.2">YEAR-END RECAP</text>
+  <text x="72" y="196" font-family="DM Sans, Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="72" font-weight="700" letter-spacing="-3.2">
+    <tspan fill="#c2e66b">’26</tspan><tspan fill="#e6edf3"> — The Tab</tspan>
+  </text>
+  <text x="72" y="246" fill="#8b949e" font-family="DM Sans, Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="500">Time and value over tokens.</text>
+  <g aria-hidden="true">
+    <rect x="960" y="124" width="248" height="10" rx="5" fill="#d9f0a3"/>
+    <rect x="1015" y="146" width="193" height="10" rx="5" fill="#7ad151"/>
+    <rect x="1057" y="168" width="151" height="10" rx="5" fill="#22a884"/>
+    <rect x="1099" y="190" width="109" height="10" rx="5" fill="#2a788e"/>
+    <rect x="1139" y="212" width="69" height="10" rx="5" fill="#414487"/>
+  </g>
+  <g aria-hidden="true">
+    <rect y="352" width="182.86" height="8" fill="#440154"/>
+    <rect x="182.86" y="352" width="182.86" height="8" fill="#414487"/>
+    <rect x="365.71" y="352" width="182.86" height="8" fill="#2a788e"/>
+    <rect x="548.57" y="352" width="182.86" height="8" fill="#22a884"/>
+    <rect x="731.43" y="352" width="182.86" height="8" fill="#7ad151"/>
+    <rect x="914.29" y="352" width="182.86" height="8" fill="#c2e66b"/>
+    <rect x="1097.14" y="352" width="182.86" height="8" fill="#d9f0a3"/>
+  </g>
+</svg>

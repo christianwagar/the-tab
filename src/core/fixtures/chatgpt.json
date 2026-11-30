@@ -13,7 +13,10 @@
         "message": {
           "author": { "role": "user" },
           "create_time": 1768500001,
-          "content": { "content_type": "text", "parts": ["Please rewrite this email to sound warmer"] },
+          "content": {
+            "content_type": "text",
+            "parts": ["Please rewrite this email to sound warmer"]
+          },
           "metadata": {}
         }
       },

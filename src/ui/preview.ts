@@ -12,7 +12,8 @@ export function mountHeroPreview(onPlay: () => void): void {
   if (!stack) return;
   const report = exampleReport();
   stack.innerHTML = HERO_CARDS.map(
-    (id) => `<span class="preview-frame" aria-hidden="true"><span class="grid-scale">${cardArticle(report, id, true)}</span></span>`,
+    (id) =>
+      `<span class="preview-frame" aria-hidden="true"><span class="grid-scale">${cardArticle(report, id, true)}</span></span>`,
   ).join("");
   fit(stack);
   window.addEventListener("resize", () => fit(stack));

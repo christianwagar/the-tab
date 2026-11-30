@@ -69,7 +69,8 @@ function welcome(report: TabReport): string {
   const rows = report.tools.length
     ? report.tools
         .map(
-          (tool) => `<div class="stack-row panel">${markHtml(tool.mark)}<div class="name">${esc(tool.name)}</div><div class="hrs">${esc(formatHours(tool.hours))} hours</div><div class="meter"><span style="width:${Math.round((tool.hours / max) * 100)}%;background:${tool.color}"></span></div></div>`,
+          (tool) =>
+            `<div class="stack-row panel">${markHtml(tool.mark)}<div class="name">${esc(tool.name)}</div><div class="hrs">${esc(formatHours(tool.hours))} hours</div><div class="meter"><span style="width:${Math.round((tool.hours / max) * 100)}%;background:${tool.color}"></span></div></div>`,
         )
         .join("")
     : `<p class="fine">No tools in this file yet.</p>`;
@@ -105,7 +106,8 @@ function activity(report: TabReport): string {
   const max = Math.max(...report.tools.map((tool) => tool.hours), 1);
   const bars = report.tools
     .map(
-      (tool) => `<div class="tool-row">${markHtml(tool.mark)}<div class="tn">${esc(tool.name)}</div><div class="meter"><span style="width:${Math.round((tool.hours / max) * 100)}%;background:${tool.color}"></span></div><div class="th">${esc(formatHours(tool.hours))}h</div></div>`,
+      (tool) =>
+        `<div class="tool-row">${markHtml(tool.mark)}<div class="tn">${esc(tool.name)}</div><div class="meter"><span style="width:${Math.round((tool.hours / max) * 100)}%;background:${tool.color}"></span></div><div class="th">${esc(formatHours(tool.hours))}h</div></div>`,
     )
     .join("");
   return `<div class="card-body">
@@ -144,10 +146,13 @@ function trend(report: TabReport): string {
 function persona(report: TabReport): string {
   const rows = report.categories
     .map(
-      (category) => `<div class="mix-row"><i class="swatch" style="background:${category.color}"></i><span class="lab">${esc(category.label)}</span><span class="pct">${category.pct}%</span></div>`,
+      (category) =>
+        `<div class="mix-row"><i class="swatch" style="background:${category.color}"></i><span class="lab">${esc(category.label)}</span><span class="pct">${category.pct}%</span></div>`,
     )
     .join("");
-  const bar = report.categories.map((category) => `<i style="width:${category.pct}%;background:${category.color}"></i>`).join("");
+  const bar = report.categories
+    .map((category) => `<i style="width:${category.pct}%;background:${category.color}"></i>`)
+    .join("");
   const top = report.categories[0];
   return `<div class="card-body">
     <div>
@@ -262,7 +267,8 @@ function right(report: TabReport): string {
 function next(report: TabReport): string {
   const tips = report.suggestions
     .map(
-      (tip) => `<div class="tip panel">${markHtml(tip.mark)}<div><div class="t">${esc(tip.title)}</div><div class="d">${esc(tip.body)}</div></div></div>`,
+      (tip) =>
+        `<div class="tip panel">${markHtml(tip.mark)}<div><div class="t">${esc(tip.title)}</div><div class="d">${esc(tip.body)}</div></div></div>`,
     )
     .join("");
   return `<div class="card-body">
@@ -277,7 +283,8 @@ function next(report: TabReport): string {
 function share(report: TabReport): string {
   const tools = report.share.tools
     .map(
-      (tool) => `<div class="item">${markHtml(tool.mark)}<span>${esc(tool.name)}</span><span class="hrs">${esc(tool.hours)}</span></div>`,
+      (tool) =>
+        `<div class="item">${markHtml(tool.mark)}<span>${esc(tool.name)}</span><span class="hrs">${esc(tool.hours)}</span></div>`,
     )
     .join("");
   return `<div class="card-body share-body">
@@ -365,11 +372,25 @@ function pointOnRoute(fraction: number): { x: number; y: number } {
   return hit;
 }
 
-function cubic(p0: number[], p1: number[], p2: number[], p3: number[], t: number): { x: number; y: number } {
+function cubic(
+  p0: number[],
+  p1: number[],
+  p2: number[],
+  p3: number[],
+  t: number,
+): { x: number; y: number } {
   const u = 1 - t;
   return {
-    x: u * u * u * (p0[0] ?? 0) + 3 * u * u * t * (p1[0] ?? 0) + 3 * u * t * t * (p2[0] ?? 0) + t * t * t * (p3[0] ?? 0),
-    y: u * u * u * (p0[1] ?? 0) + 3 * u * u * t * (p1[1] ?? 0) + 3 * u * t * t * (p2[1] ?? 0) + t * t * t * (p3[1] ?? 0),
+    x:
+      u * u * u * (p0[0] ?? 0) +
+      3 * u * u * t * (p1[0] ?? 0) +
+      3 * u * t * t * (p2[0] ?? 0) +
+      t * t * t * (p3[0] ?? 0),
+    y:
+      u * u * u * (p0[1] ?? 0) +
+      3 * u * u * t * (p1[1] ?? 0) +
+      3 * u * t * t * (p2[1] ?? 0) +
+      t * t * t * (p3[1] ?? 0),
   };
 }
 
@@ -454,11 +475,15 @@ function monthlyChart(report: TabReport): string {
   const cols = report.monthlyHours
     .map((hours) => {
       const height = hours <= 0 ? 0 : Math.max(3, (hours / max) * 100);
-      const color = VIRIDIS[Math.min(VIRIDIS.length - 1, Math.round((hours / max) * (VIRIDIS.length - 1)))] ?? "#2a788e";
+      const color =
+        VIRIDIS[Math.min(VIRIDIS.length - 1, Math.round((hours / max) * (VIRIDIS.length - 1)))] ??
+        "#2a788e";
       return `<div class="bar-col"><div class="b" style="height:${height}%;background:${hours <= 0 ? "transparent" : color}"></div></div>`;
     })
     .join("");
-  const labels = report.monthlyHours.map((_, index) => `<span>${monthLetter(index)}</span>`).join("");
+  const labels = report.monthlyHours
+    .map((_, index) => `<span>${monthLetter(index)}</span>`)
+    .join("");
   return `<div class="bars-plot">
     <div class="avg" style="bottom:${avgBottom.toFixed(1)}%"></div>
     ${recent}
@@ -474,7 +499,10 @@ function donut(report: TabReport, pct: number, label: string): string {
   const outer = 68;
   const inner = 46;
   let angle = -Math.PI / 2;
-  const point = (radius: number, theta: number) => [cx + radius * Math.cos(theta), cy + radius * Math.sin(theta)];
+  const point = (radius: number, theta: number) => [
+    cx + radius * Math.cos(theta),
+    cy + radius * Math.sin(theta),
+  ];
   const paths = slices
     .map((category) => {
       const delta = (category.pct / 100) * Math.PI * 2;

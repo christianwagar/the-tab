@@ -39,7 +39,12 @@ describe("hours", () => {
     const source = "chatgpt" as const;
     const events = [
       event({ source, timestamp: "2026-05-01T12:00:00.000Z", conversationId: "a" }),
-      event({ source, timestamp: "2026-05-01T12:10:00.000Z", conversationId: "a", role: "assistant" }),
+      event({
+        source,
+        timestamp: "2026-05-01T12:10:00.000Z",
+        conversationId: "a",
+        role: "assistant",
+      }),
       event({ source, timestamp: "2026-05-01T12:20:00.000Z", conversationId: "a" }),
       event({ source, timestamp: "2026-05-01T14:00:00.000Z", conversationId: "b" }),
     ];
@@ -48,7 +53,11 @@ describe("hours", () => {
       events.push(event({ source, timestamp: stamp, conversationId: "long" }));
     }
     const sessions = buildSessions(events, assumptions);
-    expect(sessions.map((session) => session.minutes)).toEqual([20, assumptions.sessionFloorMinutes, assumptions.sessionCapMinutes]);
+    expect(sessions.map((session) => session.minutes)).toEqual([
+      20,
+      assumptions.sessionFloorMinutes,
+      assumptions.sessionCapMinutes,
+    ]);
   });
 
   it("does not merge two products into one session", () => {
@@ -60,7 +69,9 @@ describe("hours", () => {
       assumptions,
     );
     expect(sessions).toHaveLength(2);
-    expect(sessions.reduce((sum, session) => sum + session.minutes, 0)).toBe(assumptions.sessionFloorMinutes * 2);
+    expect(sessions.reduce((sum, session) => sum + session.minutes, 0)).toBe(
+      assumptions.sessionFloorMinutes * 2,
+    );
   });
 });
 
@@ -191,7 +202,12 @@ describe("categories, outcomes, and cost", () => {
   });
 
   it("adds a plan price only for months that source was used", () => {
-    const events = chat("paid", "2026-08-04T15:00:00.000Z", "Summarize the research notes for me", 2);
+    const events = chat(
+      "paid",
+      "2026-08-04T15:00:00.000Z",
+      "Summarize the research notes for me",
+      2,
+    );
     const report = buildReport(events, {
       now: new Date("2026-11-30T12:00:00.000Z"),
       plans: { chatgpt: 20, claude: 100 },
@@ -216,7 +232,12 @@ describe("fixtures through the report", () => {
     });
     expect(report.year).toBe(2026);
     expect(report.hours).toBeGreaterThan(0);
-    expect(report.tools.map((tool) => tool.name).sort()).toEqual(["ChatGPT", "Claude", "Claude Code", "Cursor"]);
+    expect(report.tools.map((tool) => tool.name).sort()).toEqual([
+      "ChatGPT",
+      "Claude",
+      "Claude Code",
+      "Cursor",
+    ]);
     expect(report.funnel.started).toBeGreaterThan(0);
     expect(report.share.perOutcome).not.toBe("Add price");
     const included = events.filter((event) => event.costBasis === "included");

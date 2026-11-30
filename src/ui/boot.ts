@@ -78,7 +78,10 @@ function paintStatus(issues: { file: string; message: string }[] = []): void {
   if (play instanceof HTMLButtonElement) play.disabled = events.length === 0;
   if (issueList) {
     issueList.innerHTML = issues
-      .map((issue) => `<li><strong>${escapeHtml(issue.file)}</strong>: ${escapeHtml(issue.message)}</li>`)
+      .map(
+        (issue) =>
+          `<li><strong>${escapeHtml(issue.file)}</strong>: ${escapeHtml(issue.message)}</li>`,
+      )
       .join("");
   }
   if (!status) return;

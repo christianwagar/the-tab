@@ -11,7 +11,10 @@ import { capPrompt, modelTier, toIso } from "../text";
 export function parseChatGpt(file: string, data: unknown): ParsedExport {
   const list = conversationList(data);
   if (!list) {
-    return { events: [], issues: [{ file, message: "This does not look like a ChatGPT conversations export." }] };
+    return {
+      events: [],
+      issues: [{ file, message: "This does not look like a ChatGPT conversations export." }],
+    };
   }
   if (list.length === 0) {
     return { events: [], issues: [{ file, message: "No conversations in this ChatGPT export." }] };
@@ -46,7 +49,8 @@ export function parseChatGpt(file: string, data: unknown): ParsedExport {
         continue;
       }
       const model = modelOf(message);
-      const promptFields = !capturedPrompt && role === "user" ? capPrompt(text) : { prompt: "", promptChars: 0 };
+      const promptFields =
+        !capturedPrompt && role === "user" ? capPrompt(text) : { prompt: "", promptChars: 0 };
       if (role === "user" && text.trim()) capturedPrompt = true;
       events.push({
         source: "chatgpt",
@@ -95,7 +99,10 @@ function conversationList(data: unknown): unknown[] | null {
   return null;
 }
 
-function walkBranch(conv: Record<string, unknown>): { nodes: Record<string, unknown>[]; fallback: boolean } {
+function walkBranch(conv: Record<string, unknown>): {
+  nodes: Record<string, unknown>[];
+  fallback: boolean;
+} {
   const mapping = mappingOf(conv);
   if (!mapping) return { nodes: [], fallback: false };
   const current = stringOf(conv.current_node) || stringOf(conv.currentNode);
@@ -155,7 +162,11 @@ function partsToText(parts: unknown[]): string {
   return parts
     .map((part) => {
       if (typeof part === "string") return part;
-      if (part && typeof part === "object" && typeof (part as Record<string, unknown>).text === "string") {
+      if (
+        part &&
+        typeof part === "object" &&
+        typeof (part as Record<string, unknown>).text === "string"
+      ) {
         return (part as Record<string, unknown>).text as string;
       }
       return "";
@@ -168,7 +179,9 @@ function modelOf(message: Record<string, unknown>): string | null {
   const metadata = message.metadata;
   if (!metadata || typeof metadata !== "object") return null;
   const record = metadata as Record<string, unknown>;
-  return stringOf(record.model_slug) || stringOf(record.modelSlug) || stringOf(record.model) || null;
+  return (
+    stringOf(record.model_slug) || stringOf(record.modelSlug) || stringOf(record.model) || null
+  );
 }
 
 function stringOf(value: unknown): string | null {

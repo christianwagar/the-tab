@@ -14,15 +14,36 @@ export function parseCursor(file: string, text: string): ParsedExport {
     return { events: [], issues: [{ file, message: "This CSV has no usage rows." }] };
   }
   const headers = rows[0] ?? [];
-  const dateCol = headerIndex(headers, (header) => header === "date" || header === "timestamp" || header === "time" || header.startsWith("date "));
+  const dateCol = headerIndex(
+    headers,
+    (header) =>
+      header === "date" ||
+      header === "timestamp" ||
+      header === "time" ||
+      header.startsWith("date "),
+  );
   if (dateCol < 0) {
-    return { events: [], issues: [{ file, message: "No date column in this CSV, so it was not read as Cursor usage." }] };
+    return {
+      events: [],
+      issues: [
+        { file, message: "No date column in this CSV, so it was not read as Cursor usage." },
+      ],
+    };
   }
-  const modelCol = headerIndex(headers, (header) => header === "model" || header.endsWith(" model"));
-  const costCol = headerIndex(headers, (header) => header === "cost" || header.startsWith("cost ") || header.includes("cost"));
+  const modelCol = headerIndex(
+    headers,
+    (header) => header === "model" || header.endsWith(" model"),
+  );
+  const costCol = headerIndex(
+    headers,
+    (header) => header === "cost" || header.startsWith("cost ") || header.includes("cost"),
+  );
   const maxCol = headerIndex(headers, (header) => header.includes("max mode"));
   const kindCol = headerIndex(headers, (header) => header === "kind" || header === "type");
-  const totalCol = headerIndex(headers, (header) => header === "total tokens" || header === "total token");
+  const totalCol = headerIndex(
+    headers,
+    (header) => header === "total tokens" || header === "total token",
+  );
   const tokenCols = headers
     .map((header, index) => ({ index, header: normalizeHeader(header) }))
     .filter((entry) => entry.header.includes("token") && entry.index !== totalCol)
@@ -42,7 +63,8 @@ export function parseCursor(file: string, text: string): ParsedExport {
     if (kind === "refund" || kind === "error" || kind === "errored") continue;
     const maxMode = maxCol >= 0 ? isYes(row[maxCol]) : false;
     const tokens = readTokens(row, totalCol, tokenCols);
-    const cost = costCol >= 0 ? readCost(row[costCol]) : { costUsd: null, costBasis: "unknown" as CostBasis };
+    const cost =
+      costCol >= 0 ? readCost(row[costCol]) : { costUsd: null, costBasis: "unknown" as CostBasis };
     if (!model && tokens == null && cost.costUsd == null && cost.costBasis !== "included") {
       skipped += 1;
       continue;
@@ -69,11 +91,24 @@ export function parseCursor(file: string, text: string): ParsedExport {
   if (events.length === 0) {
     return {
       events: [],
-      issues: [{ file, message: skipped > 0 ? "No usable rows in this Cursor CSV." : "No usage rows in this Cursor CSV." }],
+      issues: [
+        {
+          file,
+          message:
+            skipped > 0
+              ? "No usable rows in this Cursor CSV."
+              : "No usage rows in this Cursor CSV.",
+        },
+      ],
     };
   }
   const issues = skipped
-    ? [{ file, message: `Skipped ${skipped} Cursor row${skipped === 1 ? "" : "s"} with no date or no usage.` }]
+    ? [
+        {
+          file,
+          message: `Skipped ${skipped} Cursor row${skipped === 1 ? "" : "s"} with no date or no usage.`,
+        },
+      ]
     : [];
   return { events, issues };
 }
@@ -95,9 +130,19 @@ function readTokens(row: string[], totalCol: number, tokenCols: number[]): numbe
   return any ? sum : null;
 }
 
-export function readCost(raw: string | undefined): { costUsd: number | null; costBasis: CostBasis } {
+export function readCost(raw: string | undefined): {
+  costUsd: number | null;
+  costBasis: CostBasis;
+} {
   const value = (raw ?? "").trim();
-  if (!value || value === "-" || value === "—" || value === "–" || /^included$/i.test(value) || /^n\/a$/i.test(value)) {
+  if (
+    !value ||
+    value === "-" ||
+    value === "—" ||
+    value === "–" ||
+    /^included$/i.test(value) ||
+    /^n\/a$/i.test(value)
+  ) {
     return { costUsd: null, costBasis: value ? "included" : "unknown" };
   }
   const amount = numberOf(value);

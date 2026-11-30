@@ -82,7 +82,10 @@ export function currentStreak(
   return runEndingAt(inYear, index);
 }
 
-function runEndingAt(days: DayCount[], endIndex: number): { days: number; start: string; end: string } {
+function runEndingAt(
+  days: DayCount[],
+  endIndex: number,
+): { days: number; start: string; end: string } {
   let index = endIndex;
   while (index > 0 && (days[index - 1]?.count ?? 0) > 0) index -= 1;
   return {
@@ -92,7 +95,9 @@ function runEndingAt(days: DayCount[], endIndex: number): { days: number; start:
   };
 }
 
-export function quietStretch(days: DayCount[]): { days: number; start: string; end: string } | null {
+export function quietStretch(
+  days: DayCount[],
+): { days: number; start: string; end: string } | null {
   const inYear = days.filter((day) => day.inYear);
   const first = inYear.findIndex((day) => day.count > 0);
   let last = -1;
@@ -177,7 +182,10 @@ export function walkFromHours(hours: number, config: Assumptions) {
     const extra = Math.round(miles - total);
     const extraWord = extra === 1 ? "mile" : "miles";
     sentence = "That's like walking from New York to Miami.";
-    pin = extra > 0 ? `You would have made it, with about ${extra} ${extraWord} past Miami.` : "You would have just made it to Miami.";
+    pin =
+      extra > 0
+        ? `You would have made it, with about ${extra} ${extraWord} past Miami.`
+        : "You would have just made it to Miami.";
   } else {
     sentence = "That's like walking from New York toward Miami.";
     pin = halfway

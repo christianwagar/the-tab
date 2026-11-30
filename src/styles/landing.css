@@ -221,7 +221,9 @@
   border: 1px solid var(--line);
   border-radius: 22px;
   background: var(--bg);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset;
   transition: transform 0.5s var(--ease);
   pointer-events: none;
 }
@@ -238,7 +240,9 @@
 
 .preview-frame:nth-child(3) {
   z-index: 2;
-  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6), 0 0 60px rgba(194, 230, 107, 0.08);
+  box-shadow:
+    0 40px 100px rgba(0, 0, 0, 0.6),
+    0 0 60px rgba(194, 230, 107, 0.08);
 }
 
 .hero-preview:hover .preview-frame:nth-child(1) {
@@ -302,7 +306,11 @@
   text-transform: uppercase;
   padding: 13px 20px;
   cursor: pointer;
-  transition: transform 0.15s var(--ease), background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition:
+    transform 0.15s var(--ease),
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .go:hover:not(:disabled) {
@@ -504,7 +512,9 @@
   border-radius: 14px;
   text-align: center;
   background: var(--bg);
-  transition: border-color 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
 }
 
 .drop:hover,
@@ -641,8 +651,33 @@
 
 /* What a file can tell you */
 
-.limits {
+/* About */
+
+.about {
   padding-bottom: 88px;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 28px 48px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+
+.about-copy p {
+  margin: 0 0 16px;
+  max-width: 60ch;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+.about-copy p:first-child {
+  color: var(--text);
+}
+
+.about-copy .actions {
+  margin-top: 24px;
 }
 
 .limit-grid {
@@ -746,7 +781,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .make-grid {
+  .make-grid,
+  .about-grid {
     grid-template-columns: 1fr;
   }
 }

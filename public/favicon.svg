@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0d1117"/><text x="32" y="43" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-size="30" font-weight="800" letter-spacing="-1.5" fill="#c2e66b">’26</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="The Tab">
+  <rect width="32" height="32" fill="#0d1117"/>
+  <text x="16" y="20" text-anchor="middle" font-family="DM Sans, Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2e66b">26</text>
+  <g aria-hidden="true">
+    <rect y="28" width="4.58" height="4" fill="#440154"/>
+    <rect x="4.58" y="28" width="4.58" height="4" fill="#414487"/>
+    <rect x="9.14" y="28" width="4.58" height="4" fill="#2a788e"/>
+    <rect x="13.72" y="28" width="4.57" height="4" fill="#22a884"/>
+    <rect x="18.29" y="28" width="4.57" height="4" fill="#7ad151"/>
+    <rect x="22.86" y="28" width="4.57" height="4" fill="#c2e66b"/>
+    <rect x="27.43" y="28" width="4.57" height="4" fill="#d9f0a3"/>
+  </g>
+</svg>
