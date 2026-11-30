@@ -1476,3 +1476,145 @@ h2.display {
   justify-content: flex-start;
   margin-top: 0;
 }
+
+/* Markers on the 3D year: model releases and calendar quarter ends. */
+.sky-pin {
+  --pin: var(--lime-2);
+  --pin-h: 138px;
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.sky-pin.quarter {
+  --pin: var(--muted);
+  --pin-h: 104px;
+  opacity: 0.7;
+}
+
+.sky-pin i {
+  position: absolute;
+  left: -0.75px;
+  top: 0;
+  width: 1.5px;
+  height: var(--pin-h);
+  background: var(--pin);
+  transform-origin: top center;
+  transform: rotateX(90deg);
+}
+
+.sky-pin i + i {
+  transform: rotateZ(90deg) rotateX(90deg);
+}
+
+.sky-pin b {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  background: var(--pin);
+  transform: translateZ(var(--pin-h));
+}
+
+.sky-pin.is-picked {
+  --pin: #ffffff;
+  opacity: 1;
+}
+
+.sky-pin.is-picked b {
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+}
+
+.sky-chips {
+  display: flex;
+  gap: 6px;
+  margin: -4px -20px 0;
+  padding: 0 20px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+}
+
+.sky-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.sky-chip {
+  flex: none;
+  display: inline-flex;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-2);
+  color: var(--text);
+  font: 500 12px var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+  align-items: center;
+}
+
+.sky-chip span {
+  font: 500 11px var(--mono);
+  color: var(--muted);
+}
+
+.sky-chip.release::before,
+.sky-chip.quarter::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--lime-2);
+}
+
+.sky-chip.quarter::before {
+  background: var(--muted);
+}
+
+.sky-chip.is-picked {
+  border-color: var(--lime-2);
+  color: var(--lime-2);
+}
+
+.sky-read {
+  flex-wrap: wrap;
+}
+
+.sky-what {
+  order: 3;
+  flex-basis: 100%;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.sky-what ~ strong {
+  font-size: 20px;
+}
+
+.sky-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.sky-key i {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--lime-2);
+}
+
+.sky-key i.qtr {
+  margin-left: 6px;
+  background: var(--muted);
+}

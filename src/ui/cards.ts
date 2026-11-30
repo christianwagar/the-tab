@@ -12,6 +12,7 @@ import type { CardId, DayCount, TabReport } from "../core/types";
 import { journeys } from "../core/data/journeys";
 import { geoFrames } from "./geo-frames";
 import { markHtml } from "./marks";
+import { yearEvents } from "../core/data/events";
 
 export const CARD_ORDER: CardId[] = [
   "welcome",
@@ -163,11 +164,28 @@ function skyline(report: TabReport): string {
       <h2 class="display sky-title">Taller and brighter<br>means more.</h2>
     </div>
     ${skylineScene(report)}
+    ${skylineMarkers(report)}
     <div class="sky-read panel" data-sky-read aria-live="polite">
-      <span class="sky-hint">Drag to turn. Pinch or scroll to zoom. Tap a day.</span>
+      <span class="sky-hint">Drag to turn. Pinch or scroll to zoom. Tap a day or a marker.</span>
     </div>
-    <div class="hm-legend sky-legend"><span>Less</span>${legend}<span>More</span></div>
+    <div class="hm-legend sky-legend"><span>Less</span>${legend}<span>More</span><span class="sky-key"><i class="rel"></i>Release<i class="qtr"></i>Quarter end</span></div>
   </div>`;
+}
+
+/** Chips under the chart, one per marker, in date order. Tapping one finds its pin. */
+function skylineMarkers(report: TabReport): string {
+  const events = yearEvents(report.daily);
+  if (events.length === 0) return "";
+  const chips = events
+    .map((event, at) => {
+      const date = new Date(`${event.date}T12:00:00`).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      });
+      return `<button type="button" class="sky-chip ${event.kind}" data-sky-event="${at}" data-day="${esc(event.date)}" data-detail="${esc(event.detail)}"><span>${esc(date)}</span>${esc(event.label)}</button>`;
+    })
+    .join("");
+  return `<div class="sky-chips" data-sky-chips role="group" aria-label="What happened in AI this year">${chips}</div>`;
 }
 
 function skylineScene(report: TabReport): string {
@@ -190,10 +208,20 @@ function skylineScene(report: TabReport): string {
       return `<div class="sky-bar" data-day="${esc(day.date)}" data-count="${day.count}" style="left:${left}px;top:${top}px;width:${size}px;height:${size}px"><i class="sky-top" style="transform:translateZ(${h}px);background:${color}"></i>${walls}</div>`;
     })
     .join("");
+  const where = new Map(cells.map((day, cellIndex) => [day.date, cellIndex]));
+  const pins = yearEvents(report.daily)
+    .map((event, at) => {
+      const cellIndex = where.get(event.date);
+      if (cellIndex === undefined) return "";
+      const x = (Math.floor(cellIndex / 7) * SKY_CELL + SKY_CELL / 2).toFixed(2);
+      const y = ((cellIndex % 7) * SKY_CELL + SKY_CELL / 2).toFixed(2);
+      return `<div class="sky-pin ${event.kind}" data-sky-pin="${at}" style="left:${x}px;top:${y}px"><i></i><i></i><b></b></div>`;
+    })
+    .join("");
   const width = weeks * SKY_CELL;
   const depth = 7 * SKY_CELL;
   return `<div class="sky-stage" data-sky data-noun="${esc(report.chatNoun)}" role="group" aria-label="Your year in 3D. One bar per day. Taller and brighter means more ${esc(report.chatNoun)}.">
-    <div class="sky-plane" style="width:${width.toFixed(1)}px;height:${depth.toFixed(1)}px;margin:${(-depth / 2).toFixed(1)}px 0 0 ${(-width / 2).toFixed(1)}px">${bars}</div>
+    <div class="sky-plane" style="width:${width.toFixed(1)}px;height:${depth.toFixed(1)}px;margin:${(-depth / 2).toFixed(1)}px 0 0 ${(-width / 2).toFixed(1)}px">${bars}${pins}</div>
     <button type="button" class="sky-reset" data-sky-reset>Reset view</button>
   </div>`;
 }
