@@ -179,7 +179,7 @@ describe("graceful failures", () => {
   it("reports an unrecognized JSON file without throwing", () => {
     const parsed = parseExport("notes.json", fixture("bad.json"));
     expect(parsed.events).toEqual([]);
-    expect(parsed.issues[0]?.message).toMatch(/Unrecognized/);
+    expect(parsed.issues[0]?.message).toMatch(/could not tell what this is/);
   });
 
   it("reports a CSV with no date column", () => {

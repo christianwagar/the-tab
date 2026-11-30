@@ -21,6 +21,7 @@ export function bootTab(): void {
   const paste = document.getElementById("tab-paste");
   const pasteUse = document.getElementById("tab-paste-use");
 
+  mountPicker();
   const playExample = () => openStory(exampleReport());
   see?.addEventListener("click", playExample);
   mountHeroPreview(playExample);
@@ -87,22 +88,71 @@ export function bootTab(): void {
 async function ingest(files: File[]): Promise<void> {
   if (files.length === 0) return;
   const status = document.getElementById("tab-status");
-  if (status) status.textContent = "Reading files on this device…";
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  const prepared = await Promise.all(
-    files.map(async (file) => ({
-      name: file.name,
-      bytes: new Uint8Array(await file.arrayBuffer()),
-    })),
-  );
-  addParsed(prepared);
+  status?.classList.remove("is-ready");
+  for (const [index, file] of files.entries()) {
+    if (status) {
+      const count = files.length > 1 ? `${index + 1} of ${files.length}: ` : "";
+      status.textContent = `Reading ${count}${file.name} (${sizeLabel(file.size)}) on this device…`;
+    }
+    // Let the status paint before a big file blocks the page.
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    addParsed([{ name: file.name, bytes }], index < files.length - 1);
+  }
 }
 
-function addParsed(files: { name: string; bytes: Uint8Array }[]): void {
+function addParsed(files: { name: string; bytes: Uint8Array }[], more = false): void {
   const intake = intakeFiles(files);
   events = events.concat(intake.events);
   issues = issues.concat(intake.issues);
-  paint();
+  if (!more) paint(intake.events.length > 0);
+}
+
+function sizeLabel(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`;
+}
+
+const PICK_KEY = "the-tab:picked";
+
+/** Step 1: show only the tools they use. Remembered on this device only. */
+function mountPicker(): void {
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-pick]")];
+  if (buttons.length === 0) return;
+  let picked = new Set<string>();
+  try {
+    const saved = localStorage.getItem(PICK_KEY);
+    if (saved) picked = new Set(JSON.parse(saved) as string[]);
+  } catch {
+    picked = new Set();
+  }
+  const apply = () => {
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(picked.has(button.dataset.pick ?? "")));
+    }
+    document.querySelectorAll<HTMLElement>(".source-card[data-source]").forEach((card) => {
+      card.hidden = picked.size > 0 && !picked.has(card.dataset.source ?? "");
+    });
+    const later = document.getElementById("later-note");
+    if (later) {
+      const slow = picked.size === 0 || picked.has("chatgpt") || picked.has("claude");
+      later.hidden = !slow;
+    }
+    try {
+      localStorage.setItem(PICK_KEY, JSON.stringify([...picked]));
+    } catch {
+      // Private windows can block storage. The picker still works for this visit.
+    }
+  };
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const id = button.dataset.pick ?? "";
+      if (picked.has(id)) picked.delete(id);
+      else picked.add(id);
+      apply();
+    });
+  }
+  apply();
 }
 
 function readFragment(): { events: TabEvent[]; issues: ParseIssue[] } | null {
@@ -116,7 +166,7 @@ function readFragment(): { events: TabEvent[]; issues: ParseIssue[] } | null {
   }
 }
 
-function paint(): void {
+function paint(fresh = false): void {
   const status = document.getElementById("tab-status");
   const issueList = document.getElementById("tab-issues");
   const play = document.getElementById("tab-play");
@@ -130,14 +180,24 @@ function paint(): void {
   }
   if (!status) return;
   if (events.length === 0) {
-    status.textContent = issues.length ? "Nothing usable in those files." : "No files yet.";
+    status.classList.remove("is-ready");
+    play?.classList.remove("is-ready");
+    status.textContent = issues.length
+      ? "Nothing usable in those files yet. The notes below say what to try."
+      : "No files yet.";
     return;
   }
   const preview = buildReport(events, { plans: readPlans() });
   const found = chips
     .map((chip) => `${chip.name} · ${chip.count.toLocaleString("en-US")} ${chip.unit}`)
     .join(", ");
-  status.textContent = `${found}. ${preview.year} is the year on the tab, with ${formatDuration(preview.hours)} modeled. Still on this device.`;
+  status.textContent = `Ready: ${found}. ${preview.year}, ${formatDuration(preview.hours)} modeled. Press Play, or drop more files to add them. Nothing has left this device.`;
+  status.classList.add("is-ready");
+  play?.classList.add("is-ready");
+  if (fresh && play instanceof HTMLButtonElement) {
+    play.scrollIntoView({ behavior: "smooth", block: "center" });
+    play.focus({ preventScroll: true });
+  }
 }
 
 function paintChips(chips: SourceChip[]): void {

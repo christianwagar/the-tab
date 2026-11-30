@@ -45,9 +45,11 @@ import {
   yearDays,
 } from "./activity";
 import type { WritingTopic } from "../text";
+import { flight } from "../data/journeys";
 import { pickComparisons } from "./comparisons";
 import { analyzeEvents, type Conversation } from "./conversations";
 import { buildSessions, type Session } from "./sessions";
+import { eventSourceRows, MARKER_NOTE, yearEvents } from "../data/events";
 
 export interface BuildOptions {
   plans?: PlanPrices;
@@ -757,7 +759,7 @@ function deepSheets(
               [comparison.label, `${comparison.math} (${comparison.source})`] as [string, string],
           ),
       ],
-      note: `${report.hoursNote} Walking math: ${formatDuration(report.hours)} at ${config.walkingMph} mph is ${report.walk.miles < 1 ? "" : "about "}${report.walk.milesLabel.toLowerCase()} on the ${report.walk.totalMiles.toLocaleString("en-US")}-mile walk from New York to Miami.`,
+      note: `${report.hoursNote} Walking math: ${formatDuration(report.hours)} at ${config.walkingMph} mph is ${report.walk.miles < 1 ? "" : "about "}${report.walk.milesLabel.toLowerCase()}. ${walkNote(report.walk)}`,
       fn: tokenFn,
     },
     activity: {
@@ -790,9 +792,10 @@ function deepSheets(
         ["Busiest day", report.busiest.detail],
         ["Active days", String(report.activeDays)],
         ["Quiet stretch", report.quiet ?? "No long gap"],
-        ["How to move it", "Drag to turn, pinch or scroll to zoom, tap a bar"],
+        ["How to move it", "Drag to turn, pinch or scroll to zoom, tap a bar or a marker"],
+        ...eventSourceRows(yearEvents(report.daily)),
       ],
-      note: `Each bar is a day, with weeks running left to right. Taller and brighter means more ${report.chatNoun}. A flat tile is a day with none.`,
+      note: `Each bar is a day, with weeks running left to right. Taller and brighter means more ${report.chatNoun}. A flat tile is a day with none. ${MARKER_NOTE}`,
       fn: "",
     },
     trend: {
@@ -936,4 +939,14 @@ function writingTopicNote(config: Assumptions): string {
     })
     .join("; ");
   return `Writing topics are estimated the same way: whole-word matches for ${rules}. Hours split each session by its messages. A topic shows only with at least ${config.writingTopicMinChats} chats and ${config.writingTopicMinHours} hour${config.writingTopicMinHours === 1 ? "" : "s"}. Nothing you wrote is shown.`;
+}
+
+/** Where the walk distance and the flight time come from, for Dig deeper. */
+function walkNote(walk: TabReport["walk"]): string {
+  const shape = walk.straight ? " in a straight line" : "";
+  const source = walk.source ? ` (${walk.source})` : ", our own road estimate";
+  const flightNote = walk.also?.includes("flights")
+    ? ` Flights count ${formatDuration(flight.hours)} each, ${flight.source.name}'s modeled nonstop time.`
+    : "";
+  return `The map uses ${walk.journey}, ${Math.round(walk.totalMiles).toLocaleString("en-US")} miles${shape}${source}, the famous route your hours fill best. Map outlines: Natural Earth. The line joins towns along the route, not the exact path.${flightNote}`;
 }

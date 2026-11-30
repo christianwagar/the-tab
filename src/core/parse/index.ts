@@ -16,7 +16,15 @@ export function parseExport(fileName: string, bytes: Uint8Array): ParsedExport {
     if (isZip(fileName, bytes)) return parseZip(fileName, bytes);
     return parseOne(fileName, bytes);
   } catch {
-    return { events: [], issues: [{ file: fileName, message: "Could not read this file." }] };
+    return {
+      events: [],
+      issues: [
+        {
+          file: fileName,
+          message: "Could not read this file. Try downloading it again, then drop the new copy.",
+        },
+      ],
+    };
   }
 }
 
@@ -36,7 +44,16 @@ function parseZip(fileName: string, bytes: Uint8Array): ParsedExport {
   try {
     entries = unzipSync(bytes);
   } catch {
-    return { events: [], issues: [{ file: fileName, message: "This ZIP could not be opened." }] };
+    return {
+      events: [],
+      issues: [
+        {
+          file: fileName,
+          message:
+            "This ZIP could not be opened. It may not have finished downloading. Download it again from the email link and drop the new file.",
+        },
+      ],
+    };
   }
 
   const events: TabEvent[] = [];
@@ -62,7 +79,8 @@ function parseZip(fileName: string, bytes: Uint8Array): ParsedExport {
   if (recognized === 0) {
     issues.push({
       file: fileName,
-      message: "No conversations.json, usage CSV, or JSONL logs inside this ZIP.",
+      message:
+        "Nothing we can read inside this ZIP. Drop the ZIP that ChatGPT or Claude emailed you, or a ZIP of your ~/.claude/projects folder.",
     });
   }
   return { events, issues };
@@ -85,7 +103,13 @@ function parseOne(fileName: string, bytes: Uint8Array): ParsedExport {
     if (lower.endsWith(".csv") || looksLikeCsv(text)) return parseCursor(fileName, text);
     return {
       events: [],
-      issues: [{ file: fileName, message: "This file is not JSON or CSV we can read." }],
+      issues: [
+        {
+          file: fileName,
+          message:
+            "This is not a file we can read. Drop the export ZIP, CSV or .jsonl itself, not a screenshot or a PDF.",
+        },
+      ],
     };
   }
 
@@ -108,7 +132,7 @@ function parseOne(fileName: string, bytes: Uint8Array): ParsedExport {
       {
         file: fileName,
         message:
-          "Unrecognized export. Use a ChatGPT or Claude conversations file, a Cursor usage CSV, or Claude Code JSONL.",
+          "We could not tell what this is. Use the ChatGPT or Claude export ZIP, a Cursor usage CSV, or Claude Code .jsonl files.",
       },
     ],
   };

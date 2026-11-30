@@ -3,6 +3,7 @@ import { localDayKeyFromDate } from "./format";
 import { walkFromHours } from "./metrics/activity";
 import { pickComparisons } from "./metrics/comparisons";
 import type { Comparison, DayCount, TabReport } from "./types";
+import { eventSourceRows, MARKER_NOTE, yearEvents } from "./data/events";
 
 /**
  * The approved example story. Numbers are illustration, labeled on every card.
@@ -127,11 +128,11 @@ export function exampleReport(): TabReport {
       "If you're counting tokens: 48.2 million this year. That is a footnote, not the headline.",
     limits: ["This is example data. Your files are not involved."],
     droppedEvents: 0,
-    deep: exampleDeep(comparisons),
+    deep: exampleDeep(comparisons, daily),
   };
 }
 
-function exampleDeep(comparisons: Comparison[]): TabReport["deep"] {
+function exampleDeep(comparisons: Comparison[], daily: DayCount[]): TabReport["deep"] {
   return {
     welcome: {
       q: "The questions every AI buyer is asking",
@@ -162,7 +163,7 @@ function exampleDeep(comparisons: Comparison[]): TabReport["deep"] {
               [comparison.label, `${comparison.math} (${comparison.source})`] as [string, string],
           ),
       ],
-      note: "Time is the headline because it is easy to feel. Walking math: 212 hours times about 3 mph is 636 miles, roughly halfway from New York to Miami.",
+      note: "Time is the headline because it is easy to feel. Walking math: 212 hours times about 3 mph is 636 miles, the whole Camino de Santiago (about 480 miles, CaminoWays) with miles to spare.",
       fn: "If you're counting tokens: 48.2 million this year. That is a footnote, not the headline.",
     },
     activity: {
@@ -185,9 +186,10 @@ function exampleDeep(comparisons: Comparison[]): TabReport["deep"] {
         ["Busiest day", "Nov 12 · 48 chats, 4.1 hours"],
         ["Active days", "186"],
         ["Quiet stretch", "Jun 14 to Jun 22, no chats"],
-        ["How to move it", "Drag to turn, pinch or scroll to zoom, tap a bar"],
+        ["How to move it", "Drag to turn, pinch or scroll to zoom, tap a bar or a marker"],
+        ...eventSourceRows(yearEvents(daily)),
       ],
-      note: "Each bar is a day, with weeks running left to right. Taller and brighter means more chats. A flat tile is a day with none.",
+      note: `Each bar is a day, with weeks running left to right. Taller and brighter means more chats. A flat tile is a day with none. ${MARKER_NOTE}`,
       fn: "",
     },
     trend: {

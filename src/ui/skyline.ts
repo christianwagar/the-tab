@@ -1,9 +1,10 @@
-import { countOf } from "../core/format";
+import { countOf, esc } from "../core/format";
 
 /**
  * Makes the 3D year card move. Drag turns it, a pinch or the scroll wheel zooms,
- * and a tap on a bar shows that day. Touches on the chart never reach the story's
- * swipe, so turning it does not change the card.
+ * and a tap on a bar shows that day. A tap on a marker chip, or its pin, says what
+ * happened that day and how much you used. Touches on the chart and the chips never
+ * reach the story's swipe, so turning it does not change the card.
  */
 const HOME = { spin: -32, tilt: 58, zoom: 1 };
 const TAP_SLOP = 6;
@@ -22,7 +23,9 @@ function bindSkyline(stage: HTMLElement): void {
   if (stage.dataset.bound) return;
   stage.dataset.bound = "1";
   const plane = stage.querySelector<HTMLElement>(".sky-plane");
-  const read = stage.closest(".card")?.querySelector<HTMLElement>("[data-sky-read]") ?? null;
+  const card = stage.closest(".card");
+  const read = card?.querySelector<HTMLElement>("[data-sky-read]") ?? null;
+  const chips = card?.querySelector<HTMLElement>("[data-sky-chips]") ?? null;
   const reset = stage.querySelector<HTMLButtonElement>("[data-sky-reset]");
   const noun = stage.dataset.noun ?? "chats";
   if (!plane) return;
@@ -37,7 +40,36 @@ function bindSkyline(stage: HTMLElement): void {
     plane.style.transform = `scale3d(${view.zoom}, ${view.zoom}, ${view.zoom}) rotateX(${view.tilt}deg) rotateZ(${view.spin}deg)`;
   };
 
+  let marked: HTMLElement[] = [];
+  const clearMarks = () => {
+    marked.forEach((node) => node.classList.remove("is-picked"));
+    marked = [];
+  };
+
+  const usage = (day: string) => {
+    const bar = stage.querySelector<HTMLElement>(`.sky-bar[data-day="${CSS.escape(day)}"]`);
+    const count = Number(bar?.dataset.count ?? 0);
+    return count > 0 ? `${countOf(count, noun)} that day` : `No ${noun} that day`;
+  };
+
+  const pickEvent = (at: string | null) => {
+    clearMarks();
+    picked?.classList.remove("is-picked");
+    picked = null;
+    if (at === null) {
+      if (read) read.innerHTML = hint;
+      return;
+    }
+    const chip = chips?.querySelector<HTMLElement>(`[data-sky-event="${at}"]`);
+    const pin = stage.querySelector<HTMLElement>(`[data-sky-pin="${at}"]`);
+    marked = [chip, pin].filter((node): node is HTMLElement => Boolean(node));
+    marked.forEach((node) => node.classList.add("is-picked"));
+    if (!read || !chip) return;
+    read.innerHTML = `<span class="sky-date">${dayLabel(chip.dataset.day ?? "")}</span><span class="sky-what">${esc(chip.dataset.detail ?? "")}</span><strong>${usage(chip.dataset.day ?? "")}</strong>`;
+  };
+
   const pick = (bar: HTMLElement | null) => {
+    clearMarks();
     picked?.classList.remove("is-picked");
     picked = bar;
     if (!read) return;
@@ -46,10 +78,7 @@ function bindSkyline(stage: HTMLElement): void {
       return;
     }
     bar.classList.add("is-picked");
-    const date = new Date(`${bar.dataset.day ?? ""}T12:00:00`);
-    const label = Number.isNaN(date.getTime())
-      ? (bar.dataset.day ?? "")
-      : date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+    const label = dayLabel(bar.dataset.day ?? "");
     const count = Number(bar.dataset.count ?? 0);
     read.innerHTML = `<span class="sky-date">${label}</span><strong>${count > 0 ? countOf(count, noun) : `No ${noun}`}</strong>`;
   };
@@ -110,9 +139,25 @@ function bindSkyline(stage: HTMLElement): void {
   stage.addEventListener("click", (event) => {
     event.stopPropagation();
     if (moved > TAP_SLOP) return;
+    const pin = (event.target as Element).closest<HTMLElement>("[data-sky-pin]");
+    if (pin) {
+      pickEvent(marked.includes(pin) ? null : (pin.dataset.skyPin ?? null));
+      return;
+    }
     const bar = (event.target as Element).closest<HTMLElement>(".sky-bar");
     if (bar) pick(bar === picked ? null : bar);
   });
+
+  if (chips) {
+    for (const type of ["touchstart", "touchmove", "touchend"] as const) {
+      chips.addEventListener(type, (event) => event.stopPropagation(), { passive: true });
+    }
+    chips.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const chip = (event.target as Element).closest<HTMLElement>("[data-sky-event]");
+      if (chip) pickEvent(marked.includes(chip) ? null : (chip.dataset.skyEvent ?? null));
+    });
+  }
 
   reset?.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -121,6 +166,13 @@ function bindSkyline(stage: HTMLElement): void {
     apply();
     pick(null);
   });
+}
+
+function dayLabel(day: string): string {
+  const date = new Date(`${day}T12:00:00`);
+  return Number.isNaN(date.getTime())
+    ? day
+    : date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 }
 
 function clamp(value: number, min: number, max: number): number {

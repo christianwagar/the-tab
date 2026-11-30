@@ -1,5 +1,6 @@
 import type { Assumptions } from "../assumptions";
 import { daysInYear, localDayKeyFromDate, monthShort } from "../format";
+import { flight, journeys, type Journey, type JourneyStop } from "../data/journeys";
 import type { DayCount } from "../types";
 
 export function dominantYear(timestamps: string[], now = new Date()): number {
@@ -156,58 +157,127 @@ export function trendCallout(
   return { label: "Roughly steady through the year", from: null };
 }
 
-export function walkFromHours(hours: number, config: Assumptions) {
+export function walkFromHours(hours: number, config: Assumptions, list: Journey[] = journeys) {
   const miles = Math.max(0, hours) * config.walkingMph;
-  const total = config.routeMiles;
+  const journey = pickJourney(miles, list);
+  const total = journey.miles;
   const beyond = miles >= total && hours > 0;
   const along = Math.min(miles, total);
   const fraction = total > 0 ? along / total : 0;
-  const place = nearestPlace(along, config.route);
+  const place = journey.stops ? nearestPlace(along, journey.stops) : null;
   const [low, high] = config.halfwayBand;
   const halfway = !beyond && fraction >= low && fraction <= high;
   const rounded = Math.round(miles);
+  const roundedLabel = rounded.toLocaleString("en-US");
   const mileWord = rounded === 1 ? "mile" : "miles";
-  const milesText = rounded === 0 && miles > 0 ? "Less than a mile" : `${rounded} ${mileWord}`;
-  const totalLabel = total.toLocaleString("en-US");
-  const city = (beyond ? "Miami" : place).split(",")[0] ?? place;
+  const milesText = rounded === 0 && miles > 0 ? "Less than a mile" : `${roundedLabel} ${mileWord}`;
+  const totalLabel = milesLabel(total);
+  const city = (place ?? "").split(",")[0] || null;
 
   let sentence: string;
   let pin: string;
+  let you: string;
   if (hours <= 0) {
     sentence = "No hours yet, so the walk has not started.";
-    pin = "New York is still the start line.";
+    pin = `${journey.from} is still the start line.`;
+    you = journey.from;
   } else if (miles < 15) {
-    sentence = "That's a short walk. You would still be in New York.";
-    pin = `${milesText}, of ${totalLabel} to Miami.`;
+    sentence = `That's a short walk. You would still be near ${journey.from}.`;
+    pin = `${milesText}, of ${totalLabel} on the ${journey.label}.`;
+    you = journey.from;
   } else if (beyond) {
+    const times = Math.floor(miles / total);
     const extra = Math.round(miles - total);
     const extraWord = extra === 1 ? "mile" : "miles";
-    sentence = "That's like walking from New York to Miami.";
-    pin =
-      extra > 0
-        ? `You would have made it, with about ${extra} ${extraWord} past Miami.`
-        : "You would have just made it to Miami.";
+    if (times >= 2) {
+      sentence = `That's like ${journey.done} ${times === 2 ? "twice" : `${times} times`}.`;
+      pin = `${milesText} in all, at ${config.walkingMph} miles an hour.`;
+    } else {
+      sentence = `That's like ${journey.done}.`;
+      pin =
+        extra > 0
+          ? `You would have finished, with about ${extra} ${extraWord} to spare.`
+          : `You would have just made it to ${journey.to}.`;
+    }
+    you = journey.to;
   } else {
-    sentence = "That's like walking from New York toward Miami.";
-    pin = halfway
-      ? `You would be halfway there, around ${place}.`
-      : `You would be around ${place}. ${rounded} ${mileWord} in, of ${totalLabel}.`;
+    sentence = `That's like ${journey.toward}.`;
+    const percent = Math.round(fraction * 100);
+    if (place) {
+      pin = halfway
+        ? `You would be halfway there, around ${place}.`
+        : `You would be around ${place}. ${roundedLabel} ${mileWord} in, of ${totalLabel}.`;
+    } else {
+      pin = halfway
+        ? `You would be halfway there, ${roundedLabel} of ${totalLabel}.`
+        : `You would be ${percent}% of the way, ${roundedLabel} of ${totalLabel}.`;
+    }
+    you = city ?? `${percent}% in`;
   }
 
   return {
     miles,
     totalMiles: total,
-    place: hours <= 0 ? "New York" : beyond ? "Miami" : place,
+    journeyId: journey.id,
+    journey: journey.label,
+    from: journey.from,
+    to: journey.to,
+    straight: journey.kind === "straight",
+    place: hours <= 0 ? journey.from : beyond ? journey.to : (place ?? journey.label),
     fraction,
     beyond,
     sentence,
     pin,
-    youLabel: `You · ${hours <= 0 ? "New York" : city}`,
+    also: alsoLine(hours, miles, journey, list),
+    source: journey.source?.name ?? null,
+    youLabel: `You · ${you}`,
     milesLabel: milesText,
   };
 }
 
-function nearestPlace(miles: number, route: readonly { miles: number; place: string }[]): string {
+/**
+ * The journey whose length is closest to the miles walked, on a ratio scale.
+ * Overshooting counts a little more than falling short, so the map more often
+ * shows a walk in progress than one long finished.
+ */
+export function pickJourney(miles: number, list: Journey[] = journeys): Journey {
+  const fallback = list[0];
+  if (!fallback) throw new Error("No journeys to pick from.");
+  if (miles <= 0) return fallback;
+  let best = fallback;
+  let bestScore = Infinity;
+  for (const journey of list) {
+    const ratio = Math.log(miles / journey.miles);
+    const score = ratio > 0 ? ratio * 1.5 : -ratio;
+    if (score < bestScore) {
+      best = journey;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/** "Or the West Highland Way 6 times, or 34 flights from New York to LA." */
+function alsoLine(hours: number, miles: number, picked: Journey, list: Journey[]): string | null {
+  const parts: string[] = [];
+  const other = list
+    .filter((journey) => journey.id !== picked.id && miles >= journey.miles * 2)
+    .sort((a, b) => b.miles - a.miles)[0];
+  if (other) {
+    const times = Math.floor(miles / other.miles);
+    parts.push(`${other.again} ${times === 2 ? "twice" : `${times} times`}`);
+  }
+  const flights = Math.floor(hours / flight.hours);
+  if (flights >= 2) parts.push(`${flights.toLocaleString("en-US")} ${flight.again}`);
+  if (parts.length === 0) return null;
+  return `Or ${parts.join(", or ")}.`;
+}
+
+function milesLabel(miles: number): string {
+  return `${Math.round(miles).toLocaleString("en-US")} miles`;
+}
+
+function nearestPlace(miles: number, route: readonly JourneyStop[]): string {
   let best = route[0]?.place ?? "the road";
   let bestDistance = Infinity;
   for (const stop of route) {

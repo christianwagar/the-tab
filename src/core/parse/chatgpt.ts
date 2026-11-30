@@ -13,7 +13,13 @@ export function parseChatGpt(file: string, data: unknown): ParsedExport {
   if (!list) {
     return {
       events: [],
-      issues: [{ file, message: "This does not look like a ChatGPT conversations export." }],
+      issues: [
+        {
+          file,
+          message:
+            "This does not look like a ChatGPT export. Drop the whole ZIP that ChatGPT emailed you.",
+        },
+      ],
     };
   }
   if (list.length === 0) {
