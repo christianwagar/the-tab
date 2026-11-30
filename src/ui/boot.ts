@@ -12,6 +12,7 @@ let issues: ParseIssue[] = [];
 
 export function bootTab(): void {
   const see = document.getElementById("see-example");
+  const sample = document.getElementById("try-sample");
   const browse = document.getElementById("tab-browse");
   const input = document.getElementById("tab-files");
   const drop = document.getElementById("tab-drop");
@@ -24,6 +25,7 @@ export function bootTab(): void {
   mountPicker();
   const playExample = () => openStory(exampleReport());
   see?.addEventListener("click", playExample);
+  sample?.addEventListener("click", playExample);
   mountHeroPreview(playExample);
   browse?.addEventListener("click", () => input?.click());
   input?.addEventListener("change", () => {
@@ -65,6 +67,14 @@ export function bootTab(): void {
       event.preventDefault();
       drop.classList.remove("is-over");
       const files = [...(event.dataTransfer?.files ?? [])];
+      if (files.length === 0) {
+        const status = document.getElementById("tab-status");
+        if (status) {
+          status.textContent =
+            "That drop didn't include a file. Choose the ZIP, CSV, or .jsonl itself.";
+        }
+        return;
+      }
       void ingest(files);
     });
   }
@@ -92,7 +102,7 @@ async function ingest(files: File[]): Promise<void> {
   for (const [index, file] of files.entries()) {
     if (status) {
       const count = files.length > 1 ? `${index + 1} of ${files.length}: ` : "";
-      status.textContent = `Reading ${count}${file.name} (${sizeLabel(file.size)}) on this device…`;
+      status.textContent = `Reading ${count}${file.name} (${sizeLabel(file.size)}) on this device. Nothing is uploaded.`;
     }
     // Let the status paint before a big file blocks the page.
     await new Promise((resolve) => setTimeout(resolve, 30));
