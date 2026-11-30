@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { bundleJson, planHandoff, type TabFile, type TabLink } from "../../../src/core/bundle";
-import { formatHours } from "../../../src/core/format";
+import { formatDuration, shortDuration } from "../../../src/core/format";
 import { buildReport } from "../../../src/core/metrics/report";
 import { intakeFiles } from "../../../src/core/parse/intake";
 import type { ParseIssue, TabEvent, TabReport } from "../../../src/core/types";
@@ -56,10 +56,10 @@ export function parseArgs(argv: string[]): CliArgs {
 }
 
 export function recapLines(report: TabReport): string[] {
-  const tools = report.tools.map((tool) => `${tool.name} ${formatHours(tool.hours)}h`).join(" · ");
+  const tools = report.tools.map((tool) => `${tool.name} ${shortDuration(tool.hours)}`).join(" · ");
   return [
     "’26 — The Tab",
-    `${report.year} · ${formatHours(report.hours)} modeled hours · ${report.chats.toLocaleString("en-US")} ${report.chatNoun}`,
+    `${report.year} · ${formatDuration(report.hours)} modeled · ${report.chats.toLocaleString("en-US")} ${report.chatNoun}`,
     tools || "No tools in this file.",
     "Volume isn't always value.",
     "Modeled, not metered. Nothing left this machine.",

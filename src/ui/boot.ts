@@ -1,5 +1,5 @@
 import { decodeTabFragment } from "../core/bundle";
-import { esc, formatHours } from "../core/format";
+import { esc, formatDuration } from "../core/format";
 import { exampleReport } from "../core/example";
 import { buildReport } from "../core/metrics/report";
 import { chipsFor, intakeFiles, type SourceChip } from "../core/parse/intake";
@@ -134,7 +134,7 @@ function paint(): void {
   const found = chips
     .map((chip) => `${chip.name} · ${chip.count.toLocaleString("en-US")} ${chip.unit}`)
     .join(", ");
-  status.textContent = `${found}. ${preview.year} is the year on the tab, with ${formatHours(preview.hours)} modeled hours. Still on this device.`;
+  status.textContent = `${found}. ${preview.year} is the year on the tab, with ${formatDuration(preview.hours)} modeled. Still on this device.`;
 }
 
 function paintChips(chips: SourceChip[]): void {
@@ -143,7 +143,7 @@ function paintChips(chips: SourceChip[]): void {
   list.innerHTML = chips
     .map(
       (chip) =>
-        `<li><strong>${esc(chip.name)}</strong> ${chip.count.toLocaleString("en-US")} ${esc(chip.unit)}</li>`,
+        `<li><strong>${esc(chip.name)}</strong> ${chip.count.toLocaleString("en-US")} ${chip.unit}</li>`,
     )
     .join("");
 }

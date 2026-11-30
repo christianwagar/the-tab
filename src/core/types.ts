@@ -106,12 +106,25 @@ export interface DeepSheet {
   fn: string;
 }
 
+/** "That's like watching The Odyssey 74 times." */
+export interface Comparison {
+  id: string;
+  label: string;
+  times: number;
+  sentence: string;
+  /** The exact math for Dig deeper, e.g. "212 h ÷ 2 h 52 m = 74". */
+  math: string;
+  /** Where the length came from. */
+  source: string;
+}
+
 export interface TabReport {
   example: boolean;
   year: number;
   hours: number;
   hoursNote: string;
   tools: ToolHours[];
+  comparisons: Comparison[];
   walk: {
     miles: number;
     totalMiles: number;

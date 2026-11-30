@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { assumptions } from "./assumptions";
 import { buildSessions } from "./metrics/sessions";
 import { currentStreak, longestStreak, quietStretch, walkFromHours } from "./metrics/activity";
+import { pickComparisons } from "./metrics/comparisons";
 import { buildReport } from "./metrics/report";
+import { comparisonItems } from "./data/comparisons";
 import { parseExport } from "./parse/index";
 import type { DayCount, TabEvent } from "./types";
 
@@ -33,6 +35,32 @@ describe("hours", () => {
     const walk = walkFromHours(1 / 3, assumptions);
     expect(walk.milesLabel).toBe("1 mile");
     expect(walk.pin).toContain("1 mile");
+  });
+
+  it("reads a tiny year in minutes, chats, and less than a mile", () => {
+    const start = Date.UTC(2026, 5, 3, 14, 0);
+    const events = [
+      event({
+        timestamp: new Date(start).toISOString(),
+        source: "chatgpt",
+        conversationId: "c1",
+        title: "Quick email",
+      }),
+      event({
+        timestamp: new Date(start + 40_000).toISOString(),
+        source: "chatgpt",
+        conversationId: "c1",
+        role: "assistant",
+        model: "GPT-4o",
+      }),
+    ];
+    const report = buildReport(events, { now: new Date("2026-11-30T12:00:00Z") });
+    expect(report.share.hours).toBe("2");
+    expect(report.share.tools[0].hours).toBe("2m");
+    expect(report.deep.hours.title).toBe("2 minutes, unpacked");
+    expect(report.deep.activity.rows).toContainEqual(["Busiest day", "Jun 3 · 1 chat"]);
+    expect(report.walk.milesLabel).toBe("Less than a mile");
+    expect(report.deep.hours.note).toContain("2 minutes at 3 mph is less than a mile");
   });
 
   it("splits on the gap, then applies the floor and the cap", () => {
@@ -215,6 +243,10 @@ describe("categories, outcomes, and cost", () => {
     expect(report.totalSpend).toBe(20);
     expect(report.costPerUseful).toBe("$20.00");
     expect(report.tokensFootnote).toBeNull();
+    expect(report.deep.value.rows).toContainEqual([
+      "Cost per useful outcome",
+      "$20.00 ÷ 1 = $20.00",
+    ]);
   });
 });
 
@@ -276,3 +308,57 @@ function chat(id: string, start: string, title: string, userTurns: number): TabE
   }
   return events;
 }
+
+describe("comparisons", () => {
+  it("leads with a well-known item whose count lands on a whole number", () => {
+    const picks = pickComparisons((172 * 14) / 60, 2026, assumptions);
+    expect(picks[0].sentence).toBe("That's like watching The Odyssey 14 times.");
+    expect(picks[0].math).toBe("40 h ÷ 2 h 52 m = 14");
+    expect(picks.length).toBeLessThanOrEqual(assumptions.comparisonCount);
+  });
+
+  it("says twice, marks rounded sources with about, and skips counts under the floor", () => {
+    const picks = pickComparisons(3, 2026, assumptions);
+    expect(picks.map((pick) => pick.sentence)).toContain("That's like watching Shrek twice.");
+    expect(picks.find((pick) => pick.id === "iss-orbit")?.sentence).toContain("about twice");
+    expect(picks.every((pick) => pick.times >= assumptions.comparisonTimes[0])).toBe(true);
+    expect(pickComparisons(2 / 60, 2026, assumptions)).toEqual([]);
+  });
+
+  it("keeps any one kind to its share of the slots", () => {
+    for (const hours of [3, 12, 85, 212, 900]) {
+      const kinds = pickComparisons(hours, 2026, assumptions).map(
+        (pick) => comparisonItems.find((item) => item.id === pick.id)?.kind,
+      );
+      for (const kind of new Set(kinds)) {
+        expect(kinds.filter((value) => value === kind).length).toBeLessThanOrEqual(
+          assumptions.comparisonMaxPerKind,
+        );
+      }
+    }
+  });
+
+  it("gives every item a length and a source page", () => {
+    for (const item of comparisonItems) {
+      expect(item.minutes).toBeGreaterThan(0);
+      expect(item.source.url).toMatch(/^https:\/\//);
+    }
+    expect(new Set(comparisonItems.map((item) => item.id)).size).toBe(comparisonItems.length);
+  });
+
+  it("shows the math and its source in Dig deeper", () => {
+    const events = Array.from({ length: 12 * 5 }, (_, n) =>
+      event({
+        timestamp: new Date(
+          Date.UTC(2026, 2, Math.floor(n / 5) + 1, 15, (n % 5) * 20),
+        ).toISOString(),
+        source: "chatgpt",
+        conversationId: `c${Math.floor(n / 5)}`,
+      }),
+    );
+    const report = buildReport(events, { now: new Date("2026-11-30T12:00:00Z") });
+    expect(report.comparisons.length).toBeGreaterThan(0);
+    const first = report.comparisons[0];
+    expect(report.deep.hours.rows).toContainEqual([first.label, `${first.math} (${first.source})`]);
+  });
+});

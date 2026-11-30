@@ -157,6 +157,22 @@ describe("Claude Code JSONL", () => {
     expect(JSON.stringify(parsed.events)).not.toContain("/secret/project");
     expect(parsed.issues[0]?.message).toMatch(/Skipped 1/);
   });
+
+  it("counts a streamed reply once and leaves out lines the person did not type", () => {
+    const streamed = parseExport("streamed.jsonl", fixture("claude-code-streamed.jsonl"));
+    expect(streamed.issues).toEqual([]);
+    const opus = streamed.events.filter((event) => event.model === "claude-opus-4-5");
+    expect(opus).toHaveLength(1);
+    expect(opus[0]?.tokens).toBe(2300);
+    const users = streamed.events.filter((event) => event.role === "user");
+    expect(users).toHaveLength(1);
+    expect(users[0]?.prompt).toBe("Add retry logic to the upload client");
+    expect(streamed.events.filter((event) => event.role === "tool")).toHaveLength(1);
+    expect(streamed.events.filter((event) => event.role === "other")).toHaveLength(2);
+    expect(streamed.events.find((event) => event.model === "claude-haiku-4-5")?.tokens).toBe(550);
+    expect(streamed.events.some((event) => event.model === "<synthetic>")).toBe(false);
+    expect(JSON.stringify(streamed.events)).not.toContain("upload callers");
+  });
 });
 
 describe("graceful failures", () => {

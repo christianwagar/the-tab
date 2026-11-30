@@ -1,4 +1,13 @@
-import { esc, formatHours, localDayKeyFromDate, monthLetter, monthShort } from "../core/format";
+import {
+  durationParts,
+  esc,
+  formatDuration,
+  localDayKeyFromDate,
+  monthLetter,
+  monthShort,
+  shareHoursLabel,
+  shortDuration,
+} from "../core/format";
 import type { CardId, DayCount, TabReport } from "../core/types";
 import { markHtml } from "./marks";
 
@@ -30,8 +39,8 @@ export const CARD_CAPS = [
 
 const VIRIDIS = ["#440154", "#414487", "#2a788e", "#22a884", "#7ad151", "#c2e66b", "#d9f0a3"];
 
-export function cardArticle(report: TabReport, id: CardId, active: boolean): string {
-  return `<article class="card${active ? " on" : ""}" data-card="${id}">${exampleTag(report)}${cardBody(report, id)}</article>`;
+export function cardArticle(report: TabReport, id: CardId, active: boolean, play = 0): string {
+  return `<article class="card${active ? " on" : ""}" data-card="${id}">${exampleTag(report)}${cardBody(report, id, play)}</article>`;
 }
 
 function exampleTag(report: TabReport): string {
@@ -39,12 +48,12 @@ function exampleTag(report: TabReport): string {
   return `<div class="example-tag">Example data</div>`;
 }
 
-function cardBody(report: TabReport, id: CardId): string {
+function cardBody(report: TabReport, id: CardId, play: number): string {
   switch (id) {
     case "welcome":
       return welcome(report);
     case "hours":
-      return hours(report);
+      return hours(report, play);
     case "activity":
       return activity(report);
     case "trend":
@@ -70,7 +79,7 @@ function welcome(report: TabReport): string {
     ? report.tools
         .map(
           (tool) =>
-            `<div class="stack-row panel">${markHtml(tool.mark)}<div class="name">${esc(tool.name)}</div><div class="hrs">${esc(formatHours(tool.hours))} hours</div><div class="meter"><span style="width:${Math.round((tool.hours / max) * 100)}%;background:${tool.color}"></span></div></div>`,
+            `<div class="stack-row panel">${markHtml(tool.mark)}<div class="name">${esc(tool.name)}</div><div class="hrs">${esc(formatDuration(tool.hours))}</div><div class="meter"><span style="width:${Math.round((tool.hours / max) * 100)}%;background:${tool.color}"></span></div></div>`,
         )
         .join("")
     : `<p class="fine">No tools in this file yet.</p>`;
@@ -88,12 +97,20 @@ function welcome(report: TabReport): string {
   </div>`;
 }
 
-function hours(report: TabReport): string {
+/** One comparison per play, so a replay shows the next one. */
+function comparisonLine(report: TabReport, play: number): string {
+  if (report.comparisons.length === 0) return "";
+  const comparison = report.comparisons[play % report.comparisons.length];
+  return `<p class="hours-like">${esc(comparison.sentence)}</p>`;
+}
+
+function hours(report: TabReport, play: number): string {
   return `<div class="card-body">
     <div>
       <p class="eyebrow">Your year with AI</p>
-      <div class="display hours-num">${esc(formatHours(report.hours))}</div>
-      <div class="hours-unit">hours with AI</div>
+      <div class="display hours-num">${esc(durationParts(report.hours).value)}</div>
+      <div class="hours-unit">${durationParts(report.hours).unit} with AI</div>
+      ${comparisonLine(report, play)}
     </div>
     <div class="fill"><div class="panel route-panel">${routeMap(report)}</div></div>
     <div class="walk">
@@ -108,7 +125,7 @@ function activity(report: TabReport): string {
   const bars = report.tools
     .map(
       (tool) =>
-        `<div class="tool-row">${markHtml(tool.mark)}<div class="tn">${esc(tool.name)}</div><div class="meter"><span style="width:${Math.round((tool.hours / max) * 100)}%;background:${tool.color}"></span></div><div class="th">${esc(formatHours(tool.hours))}h</div></div>`,
+        `<div class="tool-row">${markHtml(tool.mark)}<div class="tn">${esc(tool.name)}</div><div class="meter"><span style="width:${Math.round((tool.hours / max) * 100)}%;background:${tool.color}"></span></div><div class="th">${esc(shortDuration(tool.hours))}</div></div>`,
     )
     .join("");
   return `<div class="card-body">
@@ -177,7 +194,7 @@ function models(report: TabReport): string {
     ? report.models
         .map((model, index) => {
           const color = VIRIDIS[VIRIDIS.length - 1 - index] ?? "#2a788e";
-          return `<div class="model panel${index === 0 ? " one" : ""}">${markHtml(model.mark)}<div class="who"><div class="rank">#${index + 1}</div><div class="name">${esc(model.name)}</div></div><div class="hrs">${esc(formatHours(model.hours))}<span>hours</span></div><div class="bar meter"><span style="width:${Math.round((model.hours / top) * 100)}%;background:${color}"></span></div></div>`;
+          return `<div class="model panel${index === 0 ? " one" : ""}">${markHtml(model.mark)}<div class="who"><div class="rank">#${index + 1}</div><div class="name">${esc(model.name)}</div></div><div class="hrs">${esc(durationParts(model.hours).value)}<span>${durationParts(model.hours).unit}</span></div><div class="bar meter"><span style="width:${Math.round((model.hours / top) * 100)}%;background:${color}"></span></div></div>`;
         })
         .join("")
     : `<div class="panel quote">${esc(report.modelNote)}</div>`;
@@ -291,7 +308,7 @@ function share(report: TabReport): string {
   return `<div class="card-body share-body">
     <div class="display share-title"><em>’26</em> —<br>The Tab</div>
     <ul class="share-stats">
-      <li><span>Hours with AI</span><strong>${esc(report.share.hours)}</strong></li>
+      <li><span>${shareHoursLabel(report.hours)}</span><strong>${esc(report.share.hours)}</strong></li>
       <li><span>Personality</span><strong>${esc(report.share.personality)}</strong></li>
       <li><span>Per useful outcome</span><strong>${esc(report.share.perOutcome)}</strong></li>
       <li><span>Most-used model</span><strong>${esc(report.share.topModel)}</strong></li>

@@ -411,6 +411,15 @@
   color: var(--muted);
 }
 
+.hours-like {
+  margin: 10px 0 0;
+  max-width: 30ch;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--lime);
+}
+
 .walk p {
   font-size: 16px;
   line-height: 1.35;
