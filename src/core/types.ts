@@ -163,6 +163,8 @@ export interface TabReport {
   };
   personality: { name: string; lede: string };
   categories: { label: string; pct: number; count: number; color: string }[];
+  /** What the writing chats were about, biggest first. Estimated, never quotes a chat. */
+  writingTopics: { label: string; phrase: string; hours: number; chats: number }[];
   models: ModelHours[];
   modelNote: string;
   funnel: {

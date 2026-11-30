@@ -162,6 +162,106 @@ export const assumptions = {
     learning: ["explain", "teach me", "eli5", "tutorial", "quiz me", "how does", "learn"],
   },
 
+  /**
+   * What the writing was about, for the line under the personality donut.
+   * Only chats already counted as writing are checked. Each term must match a
+   * whole word or phrase in the title or the first message. The topic with the
+   * most hits wins; a tie goes to the one listed first. No hit, no topic.
+   */
+  writingTopics: {
+    sales: {
+      label: "Sales emails",
+      phrase: "on sales emails",
+      terms: [
+        "prospect",
+        "prospects",
+        "outreach",
+        "cold email",
+        "follow up",
+        "follow-up",
+        "pitch",
+        "proposal",
+        "demo",
+        "pricing",
+        "quote",
+        "deal",
+        "lead",
+        "leads",
+        "sales",
+      ],
+    },
+    customers: {
+      label: "Replying to customers",
+      phrase: "replying to customers",
+      terms: [
+        "customer",
+        "customers",
+        "client",
+        "clients",
+        "support",
+        "complaint",
+        "refund",
+        "reply to",
+        "respond to",
+        "ticket",
+      ],
+    },
+    team: {
+      label: "Team updates",
+      phrase: "on team updates",
+      terms: [
+        "team",
+        "manager",
+        "status update",
+        "weekly update",
+        "meeting notes",
+        "recap",
+        "announcement",
+        "slack",
+        "memo",
+      ],
+    },
+    hiring: {
+      label: "Jobs and hiring",
+      phrase: "on jobs and hiring",
+      terms: [
+        "resume",
+        "cover letter",
+        "job",
+        "interview",
+        "candidate",
+        "offer letter",
+        "recruiter",
+        "hiring",
+      ],
+    },
+    posts: {
+      label: "Posts and marketing",
+      phrase: "on posts and marketing",
+      terms: [
+        "linkedin post",
+        "tweet",
+        "newsletter",
+        "blog post",
+        "caption",
+        "landing page",
+        "marketing",
+        "launch",
+        "press release",
+      ],
+    },
+    personal: {
+      label: "Personal notes",
+      phrase: "on personal notes",
+      terms: ["birthday", "wedding", "thank you", "landlord", "condolence", "invitation", "toast"],
+    },
+  },
+  /** A writing topic shows only with at least this many chats and this many hours. */
+  writingTopicMinChats: 5,
+  writingTopicMinHours: 1,
+  /** At most this many topics on the card. */
+  writingTopicShow: 3,
+
   /** Checked separately so an email about code still counts as writing when email wins the score. */
   emailTerms: ["email", "subject line", "inbox", "rewrite this"],
 

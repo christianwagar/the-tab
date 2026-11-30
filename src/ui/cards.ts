@@ -244,7 +244,24 @@ function persona(report: TabReport): string {
         <div class="mix-bar" aria-hidden="true">${bar}</div>
       </div>
     </div>
+    ${writingTopics(report)}
   </div>`;
+}
+
+function writingTopics(report: TabReport): string {
+  const topics = report.writingTopics;
+  const most = topics[0]?.hours ?? 0;
+  if (!topics.length || most <= 0) return "";
+  const rows = topics
+    .map(
+      (topic) =>
+        `<div class="topic-row"><span class="lab">${esc(topic.label)}</span><span class="topic-bar"><i style="width:${Math.max(6, (topic.hours / most) * 100).toFixed(0)}%"></i></span><span class="hrs">${esc(formatDuration(topic.hours))}</span></div>`,
+    )
+    .join("");
+  return `<div class="topics">
+      <p class="topics-head">Where the writing went <span>Estimated</span></p>
+      ${rows}
+    </div>`;
 }
 
 function models(report: TabReport): string {

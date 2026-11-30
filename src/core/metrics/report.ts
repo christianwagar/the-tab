@@ -44,6 +44,7 @@ import {
   walkFromHours,
   yearDays,
 } from "./activity";
+import type { WritingTopic } from "../text";
 import { pickComparisons } from "./comparisons";
 import { analyzeEvents, type Conversation } from "./conversations";
 import { buildSessions, type Session } from "./sessions";
@@ -107,6 +108,7 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
   const trend = trendCallout(monthlyHours, config);
   const categories = categoryMix(conversations);
   const personality = personalityFrom(conversations, categories, config);
+  const writingTopics = writingTopicHours(conversations, sessions, config);
   const models = modelHours(sessions, inYear);
   const scored = conversations.filter(
     (conversation) => conversation.outcome === "finished" || conversation.outcome === "abandoned",
@@ -205,6 +207,7 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
           : "Dashed line: full-year monthly average.",
     },
     personality,
+    writingTopics,
     categories,
     models,
     modelNote,
@@ -323,6 +326,49 @@ function personalityFrom(
   const phrase =
     key === "writing" && emailShare >= config.emailLedeShare ? "rewriting emails" : meta.phrase;
   return { name: meta.persona, lede: `${top.pct}% of your chats were ${phrase}.` };
+}
+
+/**
+ * Hours per writing topic. Each session's minutes are split across the chats in
+ * it by message count, so the topics add up inside the headline hours.
+ * Topics with too few chats or hours are left out rather than guessed at.
+ */
+function writingTopicHours(
+  conversations: Conversation[],
+  sessions: Session[],
+  config: Assumptions,
+): TabReport["writingTopics"] {
+  const topicOf = new Map<string, WritingTopic>();
+  const chats = new Map<WritingTopic, number>();
+  for (const conversation of conversations) {
+    if (!conversation.writingTopic) continue;
+    topicOf.set(conversation.id, conversation.writingTopic);
+    chats.set(conversation.writingTopic, (chats.get(conversation.writingTopic) ?? 0) + 1);
+  }
+  if (topicOf.size === 0) return [];
+  const minutes = new Map<WritingTopic, number>();
+  for (const session of sessions) {
+    if (session.events.length === 0) continue;
+    const share = session.minutes / session.events.length;
+    for (const event of session.events) {
+      if (!event.conversationId) continue;
+      const topic = topicOf.get(`${event.source}:${event.conversationId}`);
+      if (topic) minutes.set(topic, (minutes.get(topic) ?? 0) + share);
+    }
+  }
+  return [...chats.entries()]
+    .map(([topic, count]) => ({
+      label: config.writingTopics[topic].label,
+      phrase: config.writingTopics[topic].phrase,
+      hours: (minutes.get(topic) ?? 0) / 60,
+      chats: count,
+    }))
+    .filter(
+      (topic) =>
+        topic.chats >= config.writingTopicMinChats && topic.hours >= config.writingTopicMinHours,
+    )
+    .sort((a, b) => b.hours - a.hours)
+    .slice(0, config.writingTopicShow);
 }
 
 function modelHours(sessions: Session[], events: TabEvent[]): ModelHours[] {
@@ -767,11 +813,23 @@ function deepSheets(
     persona: {
       q: "What you actually do with AI",
       title: `${report.personality.name}, in numbers`,
-      rows: report.categories.map((category) => [
-        category.label,
-        `${countOf(category.count, report.chatNoun)} · ${category.pct}%`,
-      ]),
-      note: "Personality is the top use case, named. It is not a compliment. Categories are keyword guesses on the title and the first message you sent.",
+      rows: [
+        ...report.categories.map(
+          (category) =>
+            [category.label, `${countOf(category.count, report.chatNoun)} · ${category.pct}%`] as [
+              string,
+              string,
+            ],
+        ),
+        ...report.writingTopics.map(
+          (topic) =>
+            [
+              `Writing: ${topic.label.toLowerCase()}`,
+              `about ${formatDuration(topic.hours)} · ${countOf(topic.chats, report.chatNoun)}`,
+            ] as [string, string],
+        ),
+      ],
+      note: `Personality is the top use case, named. It is not a compliment. Categories are keyword guesses on the title and the first message you sent.${report.writingTopics.length ? ` ${writingTopicNote(config)}` : ""}`,
       fn: "",
     },
     models: {
@@ -867,4 +925,15 @@ function roundHours(value: number): number {
 
 function round1(value: number): number {
   return Math.round(value * 10) / 10;
+}
+
+/** How the writing topics were guessed, for Dig deeper. */
+function writingTopicNote(config: Assumptions): string {
+  const rules = (Object.keys(config.writingTopics) as WritingTopic[])
+    .map((topic) => {
+      const { label, terms } = config.writingTopics[topic];
+      return `${label.toLowerCase()} (${terms.slice(0, 4).join(", ")} and similar)`;
+    })
+    .join("; ");
+  return `Writing topics are estimated the same way: whole-word matches for ${rules}. Hours split each session by its messages. A topic shows only with at least ${config.writingTopicMinChats} chats and ${config.writingTopicMinHours} hour${config.writingTopicMinHours === 1 ? "" : "s"}. Nothing you wrote is shown.`;
 }

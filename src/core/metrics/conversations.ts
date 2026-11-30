@@ -17,6 +17,8 @@ import {
   markFor,
   sourceMark,
   tokensOf,
+  writingTopicFor,
+  type WritingTopic,
 } from "../text";
 
 export interface Conversation {
@@ -28,6 +30,8 @@ export interface Conversation {
   startedAt: string;
   category: Category;
   email: boolean;
+  /** Only set for writing chats. */
+  writingTopic: WritingTopic | null;
   complexity: TaskComplexity;
   outcome: Outcome;
   reask: boolean;
@@ -82,6 +86,7 @@ export function analyzeEvents(
       startedAt: first.timestamp,
       category,
       email: classified.email,
+      writingTopic: category === "writing" ? writingTopicFor(title, prompt, config) : null,
       complexity,
       outcome,
       reask: false,
