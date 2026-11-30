@@ -6,6 +6,8 @@ The Tab answers four questions: how much you used AI, what you got for what you 
 
 The example story is labeled example data. Your own tab is built from export files you drop on the page.
 
+The live app is [the-tab.christianwagar.workers.dev](https://the-tab.christianwagar.workers.dev).
+
 ## Privacy
 
 Parsing stays in the browser. Files are read with the File API on this page. Nothing is uploaded, stored on a server, or sent to an analytics tool. The parsers and the metric math live in `src/core` and do not touch the network.
@@ -62,7 +64,19 @@ npm run build
 npm run preview
 ```
 
-`npm run build` writes a static site to `dist/`. That folder is what Cloudflare Pages should publish.
+`npm run build` writes a static site to `dist/`.
+
+## Deploy
+
+The site is a Cloudflare Worker named `the-tab`, with the static files served from `dist/`. It is live at [the-tab.christianwagar.workers.dev](https://the-tab.christianwagar.workers.dev).
+
+`wrangler.jsonc` is what Cloudflare Workers Builds reads so a push can deploy. To deploy from your own machine after `npm run build`:
+
+```bash
+npm run deploy
+```
+
+That runs `wrangler deploy`. You need to be logged in to the Cloudflare account that owns the worker.
 
 ## Project shape
 
