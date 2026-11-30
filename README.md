@@ -11,6 +11,10 @@ A private, in-browser year-end recap of your whole AI stack. Volume isn't always
 
 **[Try it](https://the-tab.christianwagar.workers.dev).** Drop an export, or play the example. The example is labeled example data. Your own tab is built from files you drop on the page.
 
+## About
+
+The Tab is a side project by [Christian Wagar](https://github.com/christianwagar). Volume isn't always value: a big token count tells you how much you used AI, not what it did for you. The Tab should be simple enough for a teenager to read and deep enough for a CEO to use. It's free, MIT licensed, and runs entirely in your browser.
+
 ## See the story
 
 The cards below are the built-in example, not a real year.
@@ -196,6 +200,7 @@ That runs `wrangler deploy`. You need to be logged in to the Cloudflare account 
 | `src/core`           | Parsers, metrics, assumptions, and the example story. No DOM.                 |
 | `src/core/*.test.ts` | Tests, next to the code they cover. Synthetic fixtures only.                  |
 | `src/ui`             | The page, the story cards, file drop, and the share image.                    |
+| `src/styles`         | Shared colors, the landing page, and the story.                               |
 | `packages/cli`       | The `tab` command. Not published. It imports `src/core`.                      |
 | `src/core/fixtures`  | Tiny fake exports used by the tests. No real chats.                           |
 | `docs`               | The banner and the screenshots in this readme.                                |

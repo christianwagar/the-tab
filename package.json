@@ -26,7 +26,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/build-cli.mjs",
+    "build": "npm run typecheck && vite build && node scripts/build-cli.mjs",
+    "typecheck": "tsc --noEmit",
     "build:cli": "node scripts/build-cli.mjs",
     "preview": "vite preview",
     "deploy": "wrangler deploy",

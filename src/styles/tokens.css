@@ -1,0 +1,82 @@
+/*
+ * Design tokens shared by the landing page and the story player.
+ * GitHub-dark surfaces, a viridis ramp for data, and one lime accent.
+ * The share PNG in src/ui/share.ts draws with the same hex values.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #0d1117;
+  --bg-2: #161b22;
+  --bg-3: #21262d;
+  --line: #30363d;
+
+  /* Text */
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --faint: #6e7681;
+
+  /* Accent: the lime ’26 */
+  --accent: #c2e66b;
+  --accent-soft: rgba(194, 230, 107, 0.14);
+
+  /* Viridis ramp, light to dark. Busiest is brightest. */
+  --lime: #d9f0a3;
+  --lime-2: #c2e66b;
+  --green: #7ad151;
+  --teal: #22a884;
+  --blue: #2a788e;
+  --slate: #414487;
+  --purple: #440154;
+
+  --font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius: 12px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
