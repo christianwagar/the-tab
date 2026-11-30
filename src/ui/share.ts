@@ -1,12 +1,27 @@
 import type { TabReport } from "../core/types";
 import { shareHoursLabel } from "../core/format";
 import { markLabel, markPath } from "./marks";
+import { drawMosaic } from "./mosaic";
+
+const DISPLAY = "'Barlow Condensed', 'Arial Narrow', sans-serif";
+const TEXT = "'IBM Plex Sans', sans-serif";
+const MONO = "'IBM Plex Mono', monospace";
+const FACES = [
+  `700 120px ${DISPLAY}`,
+  `500 32px ${TEXT}`,
+  `600 26px ${TEXT}`,
+  `700 26px ${TEXT}`,
+  `500 22px ${MONO}`,
+];
 
 /** Draw the 9:16 share card. Tokens are not on it. */
 export async function exportShareCard(
   report: TabReport,
   mode: "download" | "share",
 ): Promise<string> {
+  if (document.fonts?.load) {
+    await Promise.all(FACES.map((face) => document.fonts.load(face).catch(() => [])));
+  }
   if (document.fonts?.ready) await document.fonts.ready;
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
@@ -60,16 +75,21 @@ function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
 
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-  ctx.font = "800 96px 'DM Sans', sans-serif";
+  ctx.font = `700 120px ${DISPLAY}`;
   ctx.fillStyle = "#c2e66b";
   ctx.fillText("’26", 84, 280);
   const prefix = ctx.measureText("’26").width;
   ctx.fillStyle = "#e6edf3";
   ctx.fillText(" —", 84 + prefix, 280);
-  ctx.fillText("The Tab", 84, 392);
+  ctx.fillText("THE TAB", 84, 392);
+  ctx.font = `500 40px ${TEXT}`;
+  ctx.fillStyle = "#8b949e";
+  ctx.fillText("A year with AI, itemized.", 84, 458);
+  // The 26 mark from the landing page. A picture, not this person's days.
+  drawMosaic(ctx, 596, 176, 400);
 
   if (report.example) {
-    roundPill(ctx, 84, 440, "EXAMPLE DATA");
+    roundPill(ctx, 84, 494, "EXAMPLE DATA");
   }
 
   const rows: [string, string][] = [
@@ -78,7 +98,7 @@ function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
     ["Per useful outcome", report.share.perOutcome],
     ["Most-used model", report.share.topModel],
   ];
-  let y = report.example ? 560 : 500;
+  let y = report.example ? 610 : 540;
   ctx.strokeStyle = "#30363d";
   ctx.lineWidth = 2;
   for (const [label, value] of rows) {
@@ -87,11 +107,11 @@ function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
     ctx.lineTo(width - 84, y);
     ctx.stroke();
     y += 86;
-    ctx.font = "500 32px 'DM Sans', sans-serif";
+    ctx.font = `500 32px ${TEXT}`;
     ctx.fillStyle = "#8b949e";
     ctx.textAlign = "left";
     ctx.fillText(label, 84, y);
-    ctx.font = "750 40px 'DM Sans', sans-serif";
+    ctx.font = `700 44px ${DISPLAY}`;
     ctx.fillStyle = "#e6edf3";
     ctx.textAlign = "right";
     ctx.fillText(fit(ctx, value, 520), width - 84, y);
@@ -104,7 +124,7 @@ function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
   ctx.stroke();
 
   y += 72;
-  ctx.font = "700 22px 'DM Sans', sans-serif";
+  ctx.font = `500 22px ${MONO}`;
   ctx.fillStyle = "#8b949e";
   ctx.fillText("TIME BY TOOL", 84, y);
   y += 48;
@@ -113,17 +133,17 @@ function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
   tools.forEach((tool, index) => {
     const x = 84 + index * col;
     drawMark(ctx, tool.mark, x + col / 2 - 18, y, 36);
-    ctx.font = "650 26px 'DM Sans', sans-serif";
+    ctx.font = `600 26px ${TEXT}`;
     ctx.fillStyle = "#8b949e";
     ctx.textAlign = "center";
     ctx.fillText(tool.name, x + col / 2, y + 78);
-    ctx.font = "800 28px 'DM Sans', sans-serif";
+    ctx.font = `700 32px ${DISPLAY}`;
     ctx.fillStyle = "#e6edf3";
     ctx.fillText(tool.hours, x + col / 2, y + 116);
   });
 
   ctx.textAlign = "center";
-  ctx.font = "500 26px 'DM Sans', sans-serif";
+  ctx.font = `500 26px ${TEXT}`;
   ctx.fillStyle = "#6e7681";
   ctx.fillText(report.share.foot, width / 2, height - 96);
 }
@@ -137,7 +157,7 @@ function fit(ctx: CanvasRenderingContext2D, text: string, max: number): string {
 }
 
 function roundPill(ctx: CanvasRenderingContext2D, x: number, y: number, text: string): void {
-  ctx.font = "700 22px 'DM Sans', sans-serif";
+  ctx.font = `500 22px ${MONO}`;
   const pad = 18;
   const w = ctx.measureText(text).width + pad * 2;
   const h = 42;
@@ -171,7 +191,7 @@ function drawMark(
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = "#e6edf3";
-    ctx.font = `800 ${Math.round(size * 0.46)}px 'DM Sans', sans-serif`;
+    ctx.font = `700 ${Math.round(size * 0.46)}px ${TEXT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(id === "xai" ? "X" : markLabel(id).slice(0, 1), size / 2, size / 2 + 1);

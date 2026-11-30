@@ -3,8 +3,13 @@
 
 The top-right heatmap spells 26. Lit cells use the viridis palette.
 Dim cells keep the grid readable as a year of activity.
+
+The type matches the site: Barlow Condensed for the title, IBM Plex Sans and
+IBM Plex Mono for the rest. Put those .ttf files in one folder and point
+THE_TAB_FONTS at it (free from Google Fonts).
 """
 
+import os
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -58,9 +63,12 @@ SIX = [
     "11111",
 ]
 
-FONT = "/usr/share/fonts/truetype/macos/Inter-Bold.ttf"
-FONT_MED = "/usr/share/fonts/truetype/macos/Inter-Medium.ttf"
-FONT_REG = "/usr/share/fonts/truetype/macos/Inter-Regular.ttf"
+FONTS = Path(os.environ.get("THE_TAB_FONTS", ROOT / "fonts"))
+DISPLAY = str(FONTS / "BarlowCondensed-Bold.ttf")
+FONT = str(FONTS / "IBMPlexSans-Bold.ttf")
+FONT_MED = str(FONTS / "IBMPlexSans-Medium.ttf")
+FONT_REG = str(FONTS / "IBMPlexSans-Regular.ttf")
+MONO = str(FONTS / "IBMPlexMono-Medium.ttf")
 
 
 def font(path: str, size: int) -> ImageFont.FreeTypeFont:
@@ -96,17 +104,17 @@ def main() -> None:
     draw = ImageDraw.Draw(image)
     draw_grid(draw, 860, 64)
 
-    draw.text((72, 56), "YEAR-END RECAP", font=font(FONT, 15), fill=LIME)
-    title = font(FONT, 68)
-    draw.text((72, 88), "’26", font=title, fill=LIME)
+    draw.text((72, 56), "YOUR 2026 TAB", font=font(MONO, 16), fill=LIME)
+    title = font(DISPLAY, 112)
+    draw.text((72, 78), "’26", font=title, fill=LIME)
     mark = draw.textlength("’26", font=title)
-    draw.text((72 + mark, 88), " — The Tab", font=title, fill=TEXT)
+    draw.text((72 + mark, 78), " — THE TAB", font=title, fill=TEXT)
 
-    body = font(FONT_REG, 26)
-    draw.text((72, 188), "A private, in-browser year-end", font=body, fill=MUTED)
-    draw.text((72, 224), "recap of your whole AI stack.", font=body, fill=MUTED)
-    draw.text((72, 276), "Volume isn't always value.", font=font(FONT, 30), fill=TEXT)
-    draw.text((72, 324), "Time and value over tokens.", font=font(FONT_MED, 22), fill=MUTED)
+    draw.text((72, 222), "Your year with AI, itemized.", font=font(FONT_MED, 30), fill=TEXT)
+    draw.text((72, 272), "FINDING VALUE IN THE VOLUME.", font=font(MONO, 20), fill=LIME)
+    body = font(FONT_REG, 22)
+    draw.text((72, 322), "Runs entirely in your browser.", font=body, fill=MUTED)
+    draw.text((72, 354), "Your exports never leave it.", font=body, fill=MUTED)
 
     draw.line((72, 430, W - 72, 430), fill=LINE, width=1)
     questions = [
@@ -124,9 +132,9 @@ def main() -> None:
         draw.text((x, 482), detail, font=small, fill=MUTED)
     draw.line((72, 530, W - 72, 530), fill=LINE, width=1)
 
-    draw.text((72, 558), "the-tab.christianwagar.workers.dev", font=font(FONT_REG, 16), fill=MUTED)
+    draw.text((72, 558), "the-tab.christianwagar.workers.dev", font=font(MONO, 16), fill=MUTED)
     end = "IN THE BROWSER"
-    end_font = font(FONT, 15)
+    end_font = font(MONO, 15)
     draw.text((W - 72 - draw.textlength(end, font=end_font), 558), end, font=end_font, fill=LIME)
 
     bar_h = 8

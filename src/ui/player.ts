@@ -2,6 +2,7 @@ import type { TabReport } from "../core/types";
 import { CARD_CAPS, CARD_ORDER, cardArticle } from "./cards";
 import { esc } from "../core/format";
 import { exportShareCard } from "./share";
+import { mountSkylines } from "./skyline";
 
 let report: TabReport | null = null;
 let index = 0;
@@ -92,6 +93,7 @@ function mountCards(): void {
   cards.innerHTML = CARD_ORDER.map((id, cardIndex) =>
     cardArticle(report as TabReport, id, cardIndex === index, plays),
   ).join("");
+  mountSkylines(cards);
 }
 
 function renderProgress(): void {
@@ -109,6 +111,10 @@ function show(next: number, animate: boolean): void {
     node.classList.toggle("on", cardIndex === index);
     node.classList.toggle("enter", cardIndex === index && animate);
   });
+  // The 3D card needs the middle of the screen for dragging, so the tap zones shrink to the edges.
+  document
+    .getElementById("tab-screen")
+    ?.classList.toggle("is-sky", CARD_ORDER[index] === "skyline");
   renderProgress();
   if (deepOpen) fillSheet();
 }

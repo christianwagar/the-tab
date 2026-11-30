@@ -1,25 +1,9 @@
-import { exampleReport } from "../core/example";
-import type { CardId } from "../core/types";
-import { cardArticle } from "./cards";
+import { mosaicSvg } from "./mosaic";
 
-/** Cards fanned in the hero, back to front. The last one sits on top. */
-const HERO_CARDS: CardId[] = ["persona", "activity", "hours"];
-
-/** Render a few real example cards into the landing hero. */
+/** Draw the hero figure: the year as hexagons, with 26 picked out in lime. A click plays the example. */
 export function mountHeroPreview(onPlay: () => void): void {
-  const stack = document.getElementById("hero-stack");
+  const holder = document.getElementById("hero-mosaic");
   const button = document.getElementById("hero-preview");
-  if (!stack) return;
-  const report = exampleReport();
-  stack.innerHTML = HERO_CARDS.map(
-    (id) =>
-      `<span class="preview-frame" aria-hidden="true"><span class="grid-scale">${cardArticle(report, id, true)}</span></span>`,
-  ).join("");
-  fit(stack);
-  window.addEventListener("resize", () => fit(stack));
+  if (holder) holder.innerHTML = mosaicSvg();
   button?.addEventListener("click", onPlay);
-}
-
-function fit(stack: HTMLElement): void {
-  stack.style.setProperty("--fit", String(stack.clientWidth / 390));
 }

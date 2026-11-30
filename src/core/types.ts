@@ -90,6 +90,7 @@ export type CardId =
   | "welcome"
   | "hours"
   | "activity"
+  | "skyline"
   | "trend"
   | "persona"
   | "models"

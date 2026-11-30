@@ -61,7 +61,7 @@ export function recapLines(report: TabReport): string[] {
     "’26 — The Tab",
     `${report.year} · ${formatDuration(report.hours)} modeled · ${report.chats.toLocaleString("en-US")} ${report.chatNoun}`,
     tools || "No tools in this file.",
-    "Volume isn't always value.",
+    "Finding value in the volume.",
     "Modeled, not metered. Nothing left this machine.",
   ];
 }
@@ -193,4 +193,4 @@ Logs
   Cursor         Pass the usage CSV from cursor.com/dashboard/usage
   Codex          Not scanned. The rollout files use a different shape.
 
-Volume isn't always value. Hours are modeled, not metered.`;
+Finding value in the volume. Hours are modeled, not metered.`;

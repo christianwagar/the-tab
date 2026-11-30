@@ -15,6 +15,7 @@ export const CARD_ORDER: CardId[] = [
   "welcome",
   "hours",
   "activity",
+  "skyline",
   "trend",
   "persona",
   "models",
@@ -28,13 +29,14 @@ export const CARD_CAPS = [
   "01 Welcome",
   "02 Hours + walk",
   "03 Daily activity",
-  "04 Monthly trend",
-  "05 AI personality",
-  "06 Top models",
-  "07 Value check",
-  "08 Right model",
-  "09 Next year",
-  "10 Share card",
+  "04 Year in 3D",
+  "05 Monthly trend",
+  "06 AI personality",
+  "07 Top models",
+  "08 Value check",
+  "09 Right model",
+  "10 Next year",
+  "11 Share card",
 ];
 
 const VIRIDIS = ["#440154", "#414487", "#2a788e", "#22a884", "#7ad151", "#c2e66b", "#d9f0a3"];
@@ -56,6 +58,8 @@ function cardBody(report: TabReport, id: CardId, play: number): string {
       return hours(report, play);
     case "activity":
       return activity(report);
+    case "skyline":
+      return skyline(report);
     case "trend":
       return trend(report);
     case "persona":
@@ -88,7 +92,7 @@ function welcome(report: TabReport): string {
       <p class="welcome-kicker">Welcome to</p>
       <h1 class="display welcome-title"><em>’26</em> —<br>The Tab</h1>
     </div>
-    <p class="welcome-tag">Volume isn't always value.</p>
+    <p class="welcome-tag">Finding value in the volume.</p>
     <p class="welcome-sub">Here's your tab. What you spent time on, and what was actually useful.</p>
     <div class="fill">
       <div class="stack-label">Your AI stack</div>
@@ -141,6 +145,61 @@ function activity(report: TabReport): string {
     </div>
     <div class="fill">${bars ? `<div class="tool-bars panel">${bars}</div>` : ""}</div>
   </div>`;
+}
+
+const SKY_CELL = 6.6;
+const SKY_HEIGHT = 120;
+const SKY_LEGEND = ["#21262d", "#440154", "#414487", "#2a788e", "#22a884", "#7ad151", "#d9f0a3"];
+
+/** The year as a 3D skyline. src/ui/skyline.ts makes it turn, zoom and answer taps. */
+function skyline(report: TabReport): string {
+  const legend = SKY_LEGEND.map((color) => `<i style="background:${color}"></i>`).join("");
+  return `<div class="card-body">
+    <div>
+      <p class="eyebrow">Your year in 3D</p>
+      <h2 class="display sky-title">Taller and brighter<br>means more.</h2>
+    </div>
+    ${skylineScene(report)}
+    <div class="sky-read panel" data-sky-read aria-live="polite">
+      <span class="sky-hint">Drag to turn. Pinch or scroll to zoom. Tap a day.</span>
+    </div>
+    <div class="hm-legend sky-legend"><span>Less</span>${legend}<span>More</span></div>
+  </div>`;
+}
+
+function skylineScene(report: TabReport): string {
+  const cells = padYear(report.daily);
+  const weeks = Math.max(1, Math.ceil(cells.length / 7));
+  const max = Math.max(1, ...cells.map((day) => (day.inYear ? day.count : 0)));
+  const size = (SKY_CELL - 1.1).toFixed(2);
+  const bars = cells
+    .map((day, cellIndex) => {
+      if (!day.inYear) return "";
+      const left = (Math.floor(cellIndex / 7) * SKY_CELL).toFixed(2);
+      const top = ((cellIndex % 7) * SKY_CELL).toFixed(2);
+      const color = levelColor(day.count);
+      const height = day.count > 0 ? Math.max(2, (day.count / max) * SKY_HEIGHT) : 0.6;
+      const h = height.toFixed(1);
+      const walls =
+        day.count > 0
+          ? `<i class="sky-w n" style="height:${h}px;background:${shade(color, 0.62)}"></i><i class="sky-w s" style="height:${h}px;background:${shade(color, 0.62)}"></i><i class="sky-w w" style="width:${h}px;background:${shade(color, 0.45)}"></i><i class="sky-w e" style="width:${h}px;background:${shade(color, 0.45)}"></i>`
+          : "";
+      return `<div class="sky-bar" data-day="${esc(day.date)}" data-count="${day.count}" style="left:${left}px;top:${top}px;width:${size}px;height:${size}px"><i class="sky-top" style="transform:translateZ(${h}px);background:${color}"></i>${walls}</div>`;
+    })
+    .join("");
+  const width = weeks * SKY_CELL;
+  const depth = 7 * SKY_CELL;
+  return `<div class="sky-stage" data-sky data-noun="${esc(report.chatNoun)}" role="group" aria-label="Your year in 3D. One bar per day. Taller and brighter means more ${esc(report.chatNoun)}.">
+    <div class="sky-plane" style="width:${width.toFixed(1)}px;height:${depth.toFixed(1)}px;margin:${(-depth / 2).toFixed(1)}px 0 0 ${(-width / 2).toFixed(1)}px">${bars}</div>
+    <button type="button" class="sky-reset" data-sky-reset>Reset view</button>
+  </div>`;
+}
+
+/** Darken a #rrggbb color for the sides of a bar. */
+function shade(hex: string, factor: number): string {
+  const value = Number.parseInt(hex.slice(1), 16);
+  const channel = (shift: number) => Math.round(((value >> shift) & 255) * factor);
+  return `rgb(${channel(16)},${channel(8)},${channel(0)})`;
 }
 
 function trend(report: TabReport): string {
@@ -306,7 +365,10 @@ function share(report: TabReport): string {
     )
     .join("");
   return `<div class="card-body share-body">
-    <div class="display share-title"><em>’26</em> —<br>The Tab</div>
+    <div>
+      <div class="display share-title"><em>’26</em> —<br>The Tab</div>
+      <p class="share-sub">A year with AI, itemized.</p>
+    </div>
     <ul class="share-stats">
       <li><span>${shareHoursLabel(report.hours)}</span><strong>${esc(report.share.hours)}</strong></li>
       <li><span>Personality</span><strong>${esc(report.share.personality)}</strong></li>

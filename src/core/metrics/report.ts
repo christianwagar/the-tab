@@ -737,6 +737,18 @@ function deepSheets(
       note: `Each cell is a day. Lime is a heavy day. Deep purple is a light one. Empty means none. The count is ${report.chatNoun}.`,
       fn: "",
     },
+    skyline: {
+      q: "Consumption, in three dimensions",
+      title: "Your year as a skyline",
+      rows: [
+        ["Busiest day", report.busiest.detail],
+        ["Active days", String(report.activeDays)],
+        ["Quiet stretch", report.quiet ?? "No long gap"],
+        ["How to move it", "Drag to turn, pinch or scroll to zoom, tap a bar"],
+      ],
+      note: `Each bar is a day, with weeks running left to right. Taller and brighter means more ${report.chatNoun}. A flat tile is a day with none.`,
+      fn: "",
+    },
     trend: {
       q: "Consumption over time",
       title: "The year, by month",

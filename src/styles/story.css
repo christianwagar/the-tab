@@ -252,8 +252,9 @@
 .eyebrow,
 .stack-label,
 .stat .k {
+  font-family: var(--mono);
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -268,9 +269,16 @@ h2.display {
 }
 
 .display {
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 0.95;
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.display small {
+  font-family: var(--font);
+  text-transform: none;
 }
 
 .lede {
@@ -298,7 +306,14 @@ h2.display {
 
 .welcome-title,
 .share-title {
-  font-size: 52px;
+  font-size: 64px;
+}
+
+.share-sub {
+  margin: 8px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .welcome-tag {
@@ -395,7 +410,7 @@ h2.display {
 }
 
 .hours-num {
-  font-size: clamp(64px, 18vw, 92px);
+  font-size: clamp(80px, 22vw, 112px);
 }
 
 .hours-unit {
@@ -439,7 +454,7 @@ h2.display {
 }
 
 .tab-story svg text {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font);
 }
 
 .activity-title {
@@ -1341,4 +1356,123 @@ h2.display {
   .sheet {
     transition: none;
   }
+}
+
+/* 04 Year in 3D. Each day is a CSS box. src/ui/skyline.ts turns and zooms the plane. */
+
+.phone-screen.is-sky .hit {
+  width: 10%;
+}
+
+.sky-title {
+  font-size: 40px;
+}
+
+.sky-stage {
+  position: relative;
+  height: 300px;
+  margin: 0 -20px;
+  overflow: hidden;
+  perspective: 1800px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sky-stage:active {
+  cursor: grabbing;
+}
+
+.sky-plane {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform-style: preserve-3d;
+  transform: rotateX(58deg) rotateZ(-32deg);
+  background: var(--bg-2);
+  outline: 1px solid var(--line);
+}
+
+.sky-bar {
+  position: absolute;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.sky-bar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sky-w.n,
+.sky-w.s {
+  transform-origin: top center;
+  transform: rotateX(90deg);
+}
+
+.sky-w.s {
+  top: 100%;
+}
+
+.sky-w.w,
+.sky-w.e {
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+}
+
+.sky-w.e {
+  left: 100%;
+}
+
+.sky-bar.is-picked .sky-top {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
+}
+
+.sky-reset {
+  position: absolute;
+  right: 20px;
+  bottom: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-2);
+  color: var(--text);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sky-read {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 14px;
+}
+
+.sky-hint,
+.sky-date {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sky-read strong {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--lime-2);
+}
+
+.sky-legend {
+  justify-content: flex-start;
+  margin-top: 0;
 }

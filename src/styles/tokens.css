@@ -30,8 +30,10 @@
   --slate: #414487;
   --purple: #440154;
 
-  --font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Type matches christianwagar's site: Barlow Condensed headings, IBM Plex text. */
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius: 12px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
