@@ -41,6 +41,7 @@ import {
   walkFromHours,
   yearDays,
 } from "./activity";
+import { pickComparisons } from "./comparisons";
 import { analyzeEvents, type Conversation } from "./conversations";
 import { buildSessions, type Session } from "./sessions";
 
@@ -124,6 +125,7 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
   const sources = new Set(inYear.map((event) => event.source));
   const limits = buildLimits(sources, droppedEvents, year, useChats);
   const walk = walkFromHours(hours, config);
+  const comparisons = pickComparisons(hours, year, config);
   const hoursNote = `Hours are modeled from timestamps, not a timer. Messages within ${config.sessionGapMinutes} minutes are one session. Each session counts at least ${config.sessionFloorMinutes} minutes and at most ${config.sessionCapMinutes}.`;
   const avgMinutesPerDay = daysInYear(year) > 0 ? Math.round((hours * 60) / daysInYear(year)) : 0;
   const peakIndex = monthlyHours.reduce(
@@ -145,6 +147,7 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
     hours: round1(hours),
     hoursNote,
     tools,
+    comparisons,
     walk,
     chats,
     chatNoun,
@@ -696,6 +699,12 @@ function deepSheets(
         ...toolRows,
         ["Average day", `${report.avgMinutesPerDay} minutes`],
         ["Active days", `${report.activeDays} of ${report.daysInYear}`],
+        ...report.comparisons
+          .slice(0, 3)
+          .map(
+            (comparison) =>
+              [comparison.label, `${comparison.math} (${comparison.source})`] as [string, string],
+          ),
       ],
       note: `${report.hoursNote} Walking math: ${formatHours(report.hours)} hours × ${config.walkingMph} mph is about ${Math.round(report.walk.miles)} miles on the ${report.walk.totalMiles.toLocaleString("en-US")}-mile walk from New York to Miami.`,
       fn: tokenFn,

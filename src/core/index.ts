@@ -6,10 +6,13 @@
 export { assumptions, type Assumptions } from "./assumptions";
 export { exampleReport } from "./example";
 export { buildReport, type BuildOptions } from "./metrics/report";
+export { pickComparisons } from "./metrics/comparisons";
+export { comparisonItems, type ComparisonItem } from "./data/comparisons";
 export { parseExport, parseExports } from "./parse/index";
 export type {
   CardId,
   Category,
+  Comparison,
   CostBasis,
   DayCount,
   DeepSheet,

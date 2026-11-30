@@ -30,8 +30,8 @@ export const CARD_CAPS = [
 
 const VIRIDIS = ["#440154", "#414487", "#2a788e", "#22a884", "#7ad151", "#c2e66b", "#d9f0a3"];
 
-export function cardArticle(report: TabReport, id: CardId, active: boolean): string {
-  return `<article class="card${active ? " on" : ""}" data-card="${id}">${exampleTag(report)}${cardBody(report, id)}</article>`;
+export function cardArticle(report: TabReport, id: CardId, active: boolean, play = 0): string {
+  return `<article class="card${active ? " on" : ""}" data-card="${id}">${exampleTag(report)}${cardBody(report, id, play)}</article>`;
 }
 
 function exampleTag(report: TabReport): string {
@@ -39,12 +39,12 @@ function exampleTag(report: TabReport): string {
   return `<div class="example-tag">Example data</div>`;
 }
 
-function cardBody(report: TabReport, id: CardId): string {
+function cardBody(report: TabReport, id: CardId, play: number): string {
   switch (id) {
     case "welcome":
       return welcome(report);
     case "hours":
-      return hours(report);
+      return hours(report, play);
     case "activity":
       return activity(report);
     case "trend":
@@ -87,12 +87,20 @@ function welcome(report: TabReport): string {
   </div>`;
 }
 
-function hours(report: TabReport): string {
+/** One comparison per play, so a replay shows the next one. */
+function comparisonLine(report: TabReport, play: number): string {
+  if (report.comparisons.length === 0) return "";
+  const comparison = report.comparisons[play % report.comparisons.length];
+  return `<p class="hours-like">${esc(comparison.sentence)}</p>`;
+}
+
+function hours(report: TabReport, play: number): string {
   return `<div class="card-body">
     <div>
       <p class="eyebrow">Your year with AI</p>
       <div class="display hours-num">${esc(formatHours(report.hours))}</div>
       <div class="hours-unit">hours with AI</div>
+      ${comparisonLine(report, play)}
     </div>
     <div class="fill"><div class="panel route-panel">${routeMap(report)}</div></div>
     <div class="walk">
