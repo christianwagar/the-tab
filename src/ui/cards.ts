@@ -120,6 +120,7 @@ function hours(report: TabReport, play: number): string {
     <div class="walk">
       <p>${esc(report.walk.sentence)}</p>
       <p class="pin">${esc(report.walk.pin)}</p>
+      ${report.walk.also ? `<p class="pin also">${esc(report.walk.also)}</p>` : ""}
     </div>
   </div>`;
 }
@@ -389,7 +390,13 @@ function share(report: TabReport): string {
 }
 
 function routeMap(report: TabReport): string {
-  const point = pointOnRoute(report.walk.fraction);
+  const straight = report.walk.straight;
+  const path = straight
+    ? "M 52 36 L 258 248"
+    : "M 52 36 C 88 72, 118 118, 152 152 C 188 190, 228 228, 258 248";
+  const point = straight
+    ? { x: 52 + (258 - 52) * report.walk.fraction, y: 36 + (248 - 36) * report.walk.fraction }
+    : pointOnRoute(report.walk.fraction);
   const showYou = report.walk.fraction >= 0.12 && report.walk.fraction < 0.98;
   const labelLeft = point.x > 120;
   const youX = labelLeft ? point.x - 10 : point.x + 12;
@@ -406,14 +413,15 @@ function routeMap(report: TabReport): string {
         <stop offset="1" stop-color="#c2e66b"/>
       </linearGradient>
     </defs>
-    <path d="M 52 36 C 88 72, 118 118, 152 152 C 188 190, 228 228, 258 248" fill="none" stroke="#30363d" stroke-width="7" stroke-linecap="round"/>
-    <path d="M 52 36 C 88 72, 118 118, 152 152 C 188 190, 228 228, 258 248" fill="none" stroke="url(#routeGrad)" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(2, report.walk.fraction * 100)} 100"/>
+    <path d="${path}" fill="none" stroke="#30363d" stroke-width="7" stroke-linecap="round"${straight ? ' stroke-dasharray="1 10"' : ""}/>
+    <path d="${path}" fill="none" stroke="url(#routeGrad)" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(2, report.walk.fraction * 100)} 100"/>
     <circle cx="52" cy="36" r="5" fill="#8b949e"/>
     <circle cx="258" cy="248" r="5" fill="#8b949e"/>
     <circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="7" fill="#d9f0a3" stroke="#0d1117" stroke-width="3"/>
-    <text x="64" y="28" fill="#8b949e" font-size="12" font-weight="700">New York</text>
+    <text x="64" y="28" fill="#8b949e" font-size="12" font-weight="700">${esc(report.walk.from)}</text>
+    ${straight ? `<text x="64" y="44" fill="#6e7681" font-size="10" font-weight="600">In a straight line</text>` : ""}
     ${youText}
-    <text x="168" y="268" fill="#8b949e" font-size="12" font-weight="700">Miami · ${report.walk.totalMiles.toLocaleString("en-US")} miles</text>
+    <text x="300" y="268" text-anchor="end" fill="#8b949e" font-size="12" font-weight="700">${esc(report.walk.to)} · ${Math.round(report.walk.totalMiles).toLocaleString("en-US")} miles</text>
   </svg>`;
 }
 

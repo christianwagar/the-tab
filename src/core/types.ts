@@ -129,11 +129,18 @@ export interface TabReport {
   walk: {
     miles: number;
     totalMiles: number;
+    journeyId: string;
+    journey: string;
+    from: string;
+    to: string;
+    straight: boolean;
     place: string;
     fraction: number;
     beyond: boolean;
     sentence: string;
     pin: string;
+    also: string | null;
+    source: string | null;
     youLabel: string;
     milesLabel: string;
   };

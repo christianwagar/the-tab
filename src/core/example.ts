@@ -157,7 +157,7 @@ function exampleDeep(comparisons: Comparison[]): TabReport["deep"] {
               [comparison.label, `${comparison.math} (${comparison.source})`] as [string, string],
           ),
       ],
-      note: "Time is the headline because it is easy to feel. Walking math: 212 hours times about 3 mph is 636 miles, roughly halfway from New York to Miami.",
+      note: "Time is the headline because it is easy to feel. Walking math: 212 hours times about 3 mph is 636 miles, the whole Camino de Santiago (about 480 miles, CaminoWays) with miles to spare.",
       fn: "If you're counting tokens: 48.2 million this year. That is a footnote, not the headline.",
     },
     activity: {
