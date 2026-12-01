@@ -38,7 +38,6 @@
 }
 
 .tab-story .wordmark em,
-.tab-story .grid-head h2 em,
 .welcome-title em,
 .share-title em {
   font-style: normal;
@@ -75,16 +74,194 @@
 .stage {
   flex: 1;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  grid-template-columns: auto;
+  grid-template-rows: minmax(0, 1fr);
   justify-content: center;
-  gap: 14px;
-  padding: 16px 16px 18px;
+  gap: 28px;
+  padding: 16px 16px 12px;
 }
 
-.tab-story.is-grid .stage {
+.tab-story.is-summary .stage {
   display: none;
+}
+
+/* The card with its arrows outside it, and a line saying where you are. */
+.deck {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 56px auto 56px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 10px;
+}
+
+.deck .phone {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+}
+
+.arrow {
+  grid-row: 1;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s,
+    transform 0.15s;
+}
+
+.arrow svg {
+  width: 26px;
+  height: 26px;
+}
+
+.arrow.prev {
+  grid-column: 1;
+}
+
+.arrow.next {
+  grid-column: 3;
+}
+
+.arrow:hover:not(:disabled),
+.arrow:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.arrow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.arrow:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.arrow:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.arrow.next.is-last {
+  border-color: var(--accent);
+  color: var(--bg);
+  background: var(--accent);
+}
+
+.deck-meta {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Wide screens: the list of cards on the left, Dig deeper open on the right. */
+.chapters,
+.side-detail {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .stage {
+    grid-template-columns: 210px auto 340px;
+    gap: 36px;
+    padding: 24px 32px 16px;
+  }
+  .chapters {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-self: center;
+  }
+  .chapters button {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-left: 2px solid var(--line);
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      border-color 0.15s,
+      background 0.15s;
+  }
+  .chapters .ch-n {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--faint);
+    min-width: 24px;
+  }
+  .chapters button:hover,
+  .chapters button:focus-visible {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .chapters button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .chapters button.on {
+    color: var(--text);
+    border-left-color: var(--accent);
+  }
+  .chapters button.on .ch-n {
+    color: var(--accent);
+  }
+  .chapters .ch-all {
+    margin-top: 12px;
+    border-left-color: transparent;
+    color: var(--accent);
+  }
+  .side-detail {
+    display: block;
+    align-self: center;
+    max-height: 100%;
+    overflow: auto;
+    padding: 22px 22px 24px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .side-kicker {
+    margin: 0 0 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  /* Detail is already open beside the card, so the in-card button and sheet step aside. */
+  .dig,
+  .sheet,
+  .sheet-bg {
+    display: none;
+  }
 }
 
 .phone {
@@ -116,8 +293,29 @@
   gap: 4px;
 }
 
-.progress i {
+.progress button {
   flex: 1;
+  display: block;
+  padding: 6px 0;
+  margin: -6px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.progress button:hover i,
+.progress button:focus-visible i {
+  background: var(--muted);
+}
+
+.progress button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
+.progress i {
+  display: block;
   height: 3px;
   border-radius: 2px;
   background: var(--bg-3);
@@ -223,6 +421,37 @@
 }
 .hit.next {
   right: 0;
+}
+
+.nav-hint {
+  position: absolute;
+  right: 14px;
+  bottom: 64px;
+  z-index: 10;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  animation: hint-nudge 1.6s ease-in-out 0.6s 3;
+}
+
+.nav-hint[hidden] {
+  display: none;
+}
+
+@keyframes hint-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateX(6px);
+  }
 }
 
 .dig {
@@ -1261,7 +1490,8 @@ h2.display {
   margin: 4px auto 12px;
 }
 
-.sheet .q {
+.sheet .q,
+.side-detail .q {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1270,21 +1500,24 @@ h2.display {
   margin-bottom: 8px;
 }
 
-.sheet h3 {
+.sheet h3,
+.side-detail h3 {
   font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.03em;
   margin: 0 12px 12px 0;
 }
 
-.sheet dl {
+.sheet dl,
+.side-detail dl {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px 12px;
   margin: 0;
 }
 
-.sheet dt {
+.sheet dt,
+.side-detail dt {
   font-size: 11px;
   color: var(--muted);
   font-weight: 650;
@@ -1292,21 +1525,25 @@ h2.display {
   letter-spacing: 0.04em;
 }
 
-.sheet dd {
+.sheet dd,
+.side-detail dd {
   margin: 2px 0 0;
   font-size: 15px;
   font-weight: 650;
 }
 
 .sheet .note,
-.sheet .token-fn {
+.sheet .token-fn,
+.side-detail .note,
+.side-detail .token-fn {
   margin: 14px 0 0;
   font-size: 13px;
   line-height: 1.45;
   color: var(--muted);
 }
 
-.sheet .token-fn {
+.sheet .token-fn,
+.side-detail .token-fn {
   font-size: 11px;
   color: var(--faint);
   font-style: italic;
@@ -1323,94 +1560,6 @@ h2.display {
   line-height: 1;
 }
 
-.hint {
-  margin: 0;
-  font-size: 13px;
-  color: var(--muted);
-  text-align: center;
-}
-
-.grid-page {
-  display: none;
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 8px 28px 40px;
-}
-
-.tab-story.is-grid .grid-page {
-  display: block;
-}
-
-.grid-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  align-items: flex-end;
-  margin-bottom: 22px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 14px;
-}
-
-.grid-head h2 {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-
-.grid-head p {
-  margin: 0;
-  max-width: 36em;
-  text-align: right;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 28px 18px;
-}
-
-.grid-cap {
-  margin-bottom: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.grid-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 390 / 844;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  pointer-events: none;
-  background: var(--bg);
-}
-
-.grid-scale {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 390px;
-  height: 844px;
-  transform-origin: top left;
-}
-
-.grid-scale .card {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 54px 20px 28px;
-  background: var(--bg);
-}
-
 @media (max-width: 700px) {
   .chrome-note {
     display: none;
@@ -1418,6 +1567,38 @@ h2.display {
   .stage {
     padding: 0;
     gap: 0;
+  }
+  .deck {
+    position: relative;
+    display: block;
+    height: 100%;
+  }
+  /* On a phone the arrows sit on the card's edges, small and quiet. Tap zones still work. */
+  .arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 9;
+    width: 34px;
+    height: 34px;
+    margin-top: -17px;
+    background: rgba(13, 17, 23, 0.72);
+    opacity: 0.8;
+  }
+  .arrow svg {
+    width: 18px;
+    height: 18px;
+  }
+  .arrow.prev {
+    left: 6px;
+  }
+  .arrow.next {
+    right: 6px;
+  }
+  .arrow:disabled {
+    display: none;
+  }
+  .deck-meta {
+    display: none;
   }
   .phone {
     width: 100%;
@@ -1427,16 +1608,6 @@ h2.display {
     border: 0;
     border-radius: 0;
     box-shadow: none;
-  }
-  .hint {
-    display: none;
-  }
-  .grid-head {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .grid-head p {
-    text-align: left;
   }
   .welcome-title,
   .share-title {
@@ -1454,9 +1625,363 @@ h2.display {
   }
 }
 
+/* See it all: the whole year on one page. Built in src/ui/summary.ts from src/core/summary.ts. */
+
+.sum-page {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 28px 32px 40px;
+}
+
+.tab-story.is-summary .sum-page {
+  display: block;
+}
+
+.sum {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.sum-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sum-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sum-pill {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 10px;
+  background: var(--bg-2);
+}
+
+.sum-hero {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+  font-weight: 400;
+}
+
+.sum-hours {
+  font-size: clamp(72px, 10vw, 128px);
+}
+
+.sum-hours-unit {
+  font-size: 22px;
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.sum-note,
+.sum-guess {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.sum-guess {
+  color: var(--text);
+}
+
+.sum-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+}
+
+.sum-btn {
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sum-btn.primary {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.sum-btn:hover,
+.sum-btn:focus-visible {
+  border-color: var(--accent);
+}
+
+.sum-btn.primary:hover,
+.sum-btn.primary:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.sum-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sum-status {
+  flex-basis: 100%;
+  margin: 0;
+  min-height: 1.2em;
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sum-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sum-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 236px;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-2);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.sum-tile:hover,
+.sum-tile:focus-visible {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.sum-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sum-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sum-value {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sum-value .display {
+  font-size: 48px;
+  overflow-wrap: anywhere;
+}
+
+.sum-value .display.is-long {
+  font-size: 34px;
+}
+
+.sum-unit {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.sum-bars {
+  display: grid;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.sum-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 3px;
+  font-size: 12px;
+}
+
+.sum-bar .mark-wrap,
+.sum-bar .mark-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 10px;
+}
+
+.sum-bar .mark {
+  width: 12px;
+  height: 12px;
+}
+
+.sum-bar-l {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sum-bar:not(:has(.mark-wrap, .mark-badge)) .sum-bar-l {
+  grid-column: 1 / 3;
+}
+
+.sum-bar-t {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sum-bar-m {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-3);
+  overflow: hidden;
+}
+
+.sum-bar-m i {
+  display: block;
+  height: 100%;
+}
+
+.sum-iso svg {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+}
+
+.sum-tile-note {
+  margin-top: auto;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.sum-open {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+  transition: color 0.15s;
+}
+
+.sum-tile:hover .sum-open,
+.sum-tile:focus-visible .sum-open {
+  color: var(--accent);
+}
+
+.sum-foot {
+  margin: 20px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+  text-align: center;
+}
+
+.see-all {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.see-all:hover,
+.see-all:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 1100px) {
+  .sum-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .sum-page {
+    padding: 18px 14px 32px;
+  }
+  .sum-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .sum-actions {
+    justify-content: flex-start;
+    max-width: none;
+  }
+  .sum-status {
+    text-align: left;
+  }
+  .sum-grid {
+    gap: 10px;
+  }
+  .sum-tile {
+    min-height: 0;
+    padding: 14px;
+  }
+  .sum-value .display {
+    font-size: 36px;
+  }
+  .sum-value .display.is-long {
+    font-size: 26px;
+  }
+  .sum-open {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card.enter .card-body {
     animation: none;
+  }
+  .nav-hint {
+    animation: none;
+  }
+  .arrow,
+  .sum-tile {
+    transition: none;
+  }
+  .sum-tile:hover,
+  .sum-tile:focus-visible {
+    transform: none;
   }
   .sheet {
     transition: none;
