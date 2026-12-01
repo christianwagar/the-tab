@@ -2,7 +2,7 @@
 
 The Tab is a static page. Parsing happens in the browser. Files are read with the File API on that page. They are not uploaded, stored on a server, or sent to an analytics tool.
 
-The Cloudflare Worker serves those static files. It does not have a database, an account, or a place to put an export.
+The Cloudflare Worker serves those static files. It has one database table, for an opt-in guess: only when someone presses **Add my guess anonymously** does the page send the year, the guess, the real hours and chats rounded to the nearest 10, and which tools. There is no place to put an export, and no id, IP, browser or time is stored.
 
 ## What to report
 

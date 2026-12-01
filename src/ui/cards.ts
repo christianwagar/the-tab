@@ -1,3 +1,4 @@
+import { hasGuess, revealLine } from "../core/guess";
 import {
   durationParts,
   esc,
@@ -98,12 +99,30 @@ function welcome(report: TabReport): string {
       <div class="hours-unit">${esc(parts.unit)}</div>
     </div>
     <p class="welcome-tag">Finding value in the volume.</p>
-    <p class="welcome-sub">This is the short version. Dig deeper has the extra detail.</p>
+    ${guessReveal(report) || `<p class="welcome-sub">This is the short version. Dig deeper has the extra detail.</p>`}
     <div class="fill">
       <div class="stack-label">Your AI stack</div>
       <div class="stack-rows">${rows}</div>
     </div>
   </div>`;
+}
+
+/** Guess vs. real, when they guessed before playing. The share button is opt-in. */
+function guessReveal(report: TabReport): string {
+  const guess = report.guess;
+  if (report.example || !hasGuess(guess)) return "";
+  const lines = [
+    guess.hours !== null ? revealLine(guess.hours, report.hours, "hours") : "",
+    guess.chats !== null ? revealLine(guess.chats, report.chats, report.chatNoun) : "",
+  ]
+    .filter(Boolean)
+    .map((line) => `<p>${esc(line)}</p>`)
+    .join("");
+  return `<div class="guess-reveal panel">
+      ${lines}
+      <button type="button" class="guess-share" data-guess-share>Add my guess anonymously</button>
+      <p class="fine guess-fine">Sends only your guess, these totals rounded to 10, the year and which tools. Nothing else.</p>
+    </div>`;
 }
 
 /** One comparison per play, so a replay shows the next one. */

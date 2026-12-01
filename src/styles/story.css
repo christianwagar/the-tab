@@ -335,6 +335,47 @@ h2.display {
   line-height: 1.4;
 }
 
+.guess-reveal {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+}
+
+.guess-reveal p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.guess-share {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 8px 14px;
+  border: 1px solid var(--lime-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lime-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.guess-share:hover:not(:disabled) {
+  background: var(--lime-2);
+  color: var(--bg);
+}
+
+.guess-share:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.guess-reveal .guess-fine {
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .stack-label {
   margin-bottom: 8px;
 }

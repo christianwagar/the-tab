@@ -121,6 +121,8 @@ export interface Comparison {
 
 export interface TabReport {
   example: boolean;
+  /** What they guessed before playing. Stays in the browser unless they choose to share it. */
+  guess?: { hours: number | null; chats: number | null } | null;
   year: number;
   hours: number;
   hoursNote: string;

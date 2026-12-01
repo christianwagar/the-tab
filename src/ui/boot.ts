@@ -6,6 +6,7 @@ import { chipsFor, intakeFiles, type SourceChip } from "../core/parse/intake";
 import type { ParseIssue, PlanPrices, SourceId, TabEvent } from "../core/types";
 import { closeStory, openStory } from "./player";
 import { markHtml } from "./marks";
+import { cleanGuess, GUESS_MAX, hasGuess, type Guess } from "../core/guess";
 import { mountAnswers, mountHeroPreview } from "./preview";
 import type { MarkId } from "../core/types";
 
@@ -49,7 +50,7 @@ export function bootTab(): void {
   });
   play?.addEventListener("click", () => {
     if (events.length === 0) return;
-    openStory(buildReport(events, { plans: readPlans() }));
+    openStory(buildReport(events, { plans: readPlans(), guess: readGuess() }));
   });
   reset?.addEventListener("click", () => {
     events = [];
@@ -263,6 +264,17 @@ function paintChips(chips: SourceChip[]): void {
           : `${ready} of ${rows.length} ready. You can play now and add the rest later.`;
     head.classList.toggle("is-ready", ready > 0);
   }
+}
+
+/** The optional guess from step 3. Stays on this page unless they press the share button. */
+function readGuess(): Guess | null {
+  const value = (name: string) =>
+    (document.querySelector<HTMLInputElement>(`[data-guess="${name}"]`)?.value ?? "").trim();
+  const guess: Guess = {
+    hours: cleanGuess(value("hours"), GUESS_MAX.hours),
+    chats: cleanGuess(value("chats"), GUESS_MAX.chats),
+  };
+  return hasGuess(guess) ? guess : null;
 }
 
 function readPlans(): PlanPrices {
