@@ -145,7 +145,14 @@ After that, `npx @26w/tab` runs the same command. The site package at the repo r
 
 Parsing stays in the browser. Files are read with the File API on this page. Nothing is uploaded, stored on a server, or sent to an analytics tool. The parsers and the metric math live in `src/core` and do not touch the network.
 
-The live site is a static Cloudflare Worker. It serves the page. It does not have an account or a database.
+The live site is a Cloudflare Worker. It serves the page, plus one opt-in route. If you guess your year before you play, the guess stays on the page. Only if you press **Add my guess anonymously** does the page send `POST /api/guess` with the year, your guess, your real hours and chats rounded to the nearest 10, and which tools. No id, IP, browser or time is stored. The table is in [`migrations/0001_guesses.sql`](migrations/0001_guesses.sql) and the route in [`worker/index.ts`](worker/index.ts).
+
+To read the totals later:
+
+```sh
+npx wrangler d1 execute the-tab-guesses --remote --command \
+  "SELECT year, COUNT(*) AS n, ROUND(AVG(guess_hours)) AS guess_h, ROUND(AVG(actual_hours)) AS actual_h FROM guesses GROUP BY year"
+```
 
 If you find a way a file leaves the browser, report it in private. See [SECURITY.md](SECURITY.md). Do not open a public issue with a real export.
 

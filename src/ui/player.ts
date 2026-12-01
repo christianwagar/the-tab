@@ -2,6 +2,7 @@ import type { TabReport } from "../core/types";
 import { CARD_CAPS, CARD_ORDER, cardArticle } from "./cards";
 import { esc } from "../core/format";
 import { exportShareCard } from "./share";
+import { hasGuess, shareFrom } from "../core/guess";
 import { mountSkylines } from "./skyline";
 
 let report: TabReport | null = null;
@@ -261,6 +262,12 @@ function unbind(): void {
 async function onShareClick(event: Event): Promise<void> {
   const target = event.target;
   if (!(target instanceof HTMLElement) || !report) return;
+  const guessButton = target.closest<HTMLButtonElement>("[data-guess-share]");
+  if (guessButton) {
+    event.stopPropagation();
+    await sendGuess(guessButton);
+    return;
+  }
   const button = target.closest<HTMLButtonElement>("[data-share]");
   if (!button) return;
   event.stopPropagation();
@@ -270,4 +277,23 @@ async function onShareClick(event: Event): Promise<void> {
   const message = await exportShareCard(report, mode);
   if (ready) ready.textContent = message;
   button.disabled = false;
+}
+
+/** Only on a press of "Add my guess anonymously": send the rounded numbers, nothing else. */
+async function sendGuess(button: HTMLButtonElement): Promise<void> {
+  if (!report || report.example || !hasGuess(report.guess)) return;
+  button.disabled = true;
+  button.textContent = "Adding…";
+  try {
+    const response = await fetch("/api/guess", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(shareFrom(report, report.guess)),
+    });
+    button.textContent = response.ok ? "Added. Thank you." : "Couldn't add it right now.";
+    if (!response.ok) button.disabled = false;
+  } catch {
+    button.textContent = "Couldn't add it right now.";
+    button.disabled = false;
+  }
 }

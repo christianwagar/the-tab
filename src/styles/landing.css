@@ -852,12 +852,14 @@
   font-weight: 600;
 }
 
+.guess,
 .plans {
   margin: 22px 0 14px;
   padding: 0;
   border: 0;
 }
 
+.guess legend,
 .plans legend {
   display: flex;
   align-items: center;
@@ -866,18 +868,21 @@
   font-weight: 700;
 }
 
+.guess p,
 .plans p {
   margin: 6px 0 12px;
   font-size: 14px;
   color: var(--muted);
 }
 
+.guess-grid,
 .plan-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
+.guess-grid label,
 .plan-grid label {
   display: flex;
   flex-direction: column;
@@ -911,6 +916,21 @@
   font-size: 12px;
   color: var(--faint);
   pointer-events: none;
+}
+
+.guess-grid input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.guess-grid input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
 }
 
 .money input {

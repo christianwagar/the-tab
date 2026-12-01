@@ -56,6 +56,8 @@ export interface BuildOptions {
   config?: Assumptions;
   now?: Date;
   example?: boolean;
+  /** Their guess from before they played, shown next to the real numbers. */
+  guess?: { hours: number | null; chats: number | null } | null;
 }
 
 const SOURCE_ORDER: SourceId[] = ["claude", "cursor", "chatgpt", "claude-code"];
@@ -152,6 +154,7 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
 
   const base: Omit<TabReport, "deep"> = {
     example: options.example ?? false,
+    guess: options.guess ?? null,
     year,
     hours: roundHours(hours),
     hoursNote,
