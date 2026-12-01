@@ -217,3 +217,7 @@ Be decent to people. [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 ## License
 
 [MIT](LICENSE) © Christian Wagar
+
+## Logos
+
+The tool marks on the setup chips, the cards and the share image are the makers' own logos as published in [Simple Icons](https://simpleicons.org) (CC0), drawn unaltered at a small size to name each tool. The logos stay the trademarks of Anysphere (Cursor), Anthropic (Claude, Claude Code), OpenAI (ChatGPT) and Google (Gemini). Their use here does not mean those companies endorse The Tab.

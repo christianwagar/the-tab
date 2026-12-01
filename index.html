@@ -184,14 +184,10 @@
               <p class="step-head"><span class="step-num">2</span> Get your files</p>
               <article class="source-card" data-source="cursor">
                 <div class="card-top">
-                  <h3>Cursor</h3>
+                  <h3><span class="card-mark" data-mark="cursor"></span>Cursor</h3>
                   <span class="wait fast">Instant</span>
                 </div>
-                <ol>
-                  <li>Open the usage page on the Cursor dashboard.</li>
-                  <li>Pick the dates you want, then press Export CSV.</li>
-                  <li>Drop the CSV here, or paste the text.</li>
-                </ol>
+                <p class="how">On your usage page, press <b>Export CSV</b>. Drop the file here.</p>
                 <a
                   class="go"
                   href="https://cursor.com/dashboard/usage"
@@ -202,42 +198,30 @@
               </article>
               <article class="source-card" data-source="claude-code">
                 <div class="card-top">
-                  <h3>Claude Code</h3>
+                  <h3><span class="card-mark" data-mark="claude"></span>Claude Code</h3>
                   <span class="wait fast">Instant</span>
                 </div>
-                <ol>
-                  <li>
-                    On your computer, logs are <code>.jsonl</code> files in
-                    <code>~/.claude/projects</code>.
-                  </li>
-                  <li>If you set <code>CLAUDE_CONFIG_DIR</code>, look in that folder instead.</li>
-                  <li>Drop a <code>.jsonl</code> file, or a ZIP of that folder.</li>
-                  <li>
-                    On a Mac the folder is hidden. In the file picker press
-                    <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>.</kbd> to show it.
-                  </li>
-                </ol>
+                <p class="how">
+                  Drop the <code>~/.claude/projects</code> folder, zipped, or any
+                  <code>.jsonl</code> in it. On a Mac, <kbd>Cmd</kbd> <kbd>Shift</kbd>
+                  <kbd>.</kbd> shows hidden folders.
+                </p>
                 <a
                   class="go"
                   href="https://code.claude.com/docs/en/sessions"
                   target="_blank"
                   rel="noopener noreferrer"
-                  >Where the logs live</a
+                  >Where the logs are</a
                 >
               </article>
               <article class="source-card" data-source="chatgpt">
                 <div class="card-top">
-                  <h3>ChatGPT</h3>
+                  <h3><span class="card-mark" data-mark="openai"></span>ChatGPT</h3>
                   <span class="wait slow">Emailed · minutes to a day</span>
                 </div>
-                <ol>
-                  <li>Sign in, then open Settings, then Data controls.</li>
-                  <li>Under Export data, press Export, then Confirm export.</li>
-                  <li>
-                    ChatGPT emails you a download link. That can take minutes to hours, and
-                    sometimes a few days. Download the ZIP and drop it here. Leave it zipped.
-                  </li>
-                </ol>
+                <p class="how">
+                  Press <b>Export</b>, then <b>Confirm</b>. Drop the ZIP from the email.
+                </p>
                 <a
                   class="go"
                   href="https://chatgpt.com/#settings/DataControls"
@@ -248,17 +232,10 @@
               </article>
               <article class="source-card" data-source="claude">
                 <div class="card-top">
-                  <h3>Claude</h3>
+                  <h3><span class="card-mark" data-mark="claude"></span>Claude</h3>
                   <span class="wait slow">Emailed · minutes to hours</span>
                 </div>
-                <ol>
-                  <li>On a computer, open Settings, then Privacy.</li>
-                  <li>Press Export data.</li>
-                  <li>
-                    Claude emails a download link. That can take minutes to hours. Open the link
-                    while you are signed in, then drop the ZIP here.
-                  </li>
-                </ol>
+                <p class="how">Press <b>Export data</b>. Drop the ZIP from the email.</p>
                 <a
                   class="go"
                   href="https://claude.ai/settings/data-privacy-controls"
@@ -268,8 +245,7 @@
                 >
               </article>
               <p class="later" id="later-note">
-                Waiting on a ChatGPT or Claude email? Start with what you have. Drop the ZIP when it
-                arrives and it joins the same tab, as long as this page stays open.
+                Waiting on an email? Play what you have now. Drop the ZIP when it arrives.
               </p>
             </div>
 
@@ -282,10 +258,7 @@
                   />
                 </svg>
                 <p class="drop-title">Drop exports here</p>
-                <p>
-                  ZIPs as they arrive, no need to unzip. CSV and .jsonl files too, or all of them at
-                  once. The type is found for you. Nothing is uploaded.
-                </p>
+                <p>Any ZIP, CSV or .jsonl, all at once. We work out which tool it is.</p>
                 <div class="drop-actions">
                   <button type="button" class="go" id="tab-browse">Choose files</button>
                   <button type="button" class="go go-ghost" id="try-sample">
@@ -312,7 +285,10 @@
                   <button type="button" class="go" id="tab-paste-use">Use this CSV</button>
                 </div>
               </div>
-              <ul id="tab-chips" class="chips" aria-label="Detected sources"></ul>
+              <div class="ready" aria-live="polite">
+                <p class="ready-head" id="tab-ready-head"></p>
+                <ul id="tab-chips" class="ready-list" aria-label="Your tools"></ul>
+              </div>
 
               <fieldset class="plans">
                 <legend>Monthly plan price <small class="tag">Optional</small></legend>

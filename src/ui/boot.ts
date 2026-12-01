@@ -5,10 +5,22 @@ import { buildReport } from "../core/metrics/report";
 import { chipsFor, intakeFiles, type SourceChip } from "../core/parse/intake";
 import type { ParseIssue, PlanPrices, SourceId, TabEvent } from "../core/types";
 import { closeStory, openStory } from "./player";
+import { markHtml } from "./marks";
 import { mountAnswers, mountHeroPreview } from "./preview";
+import type { MarkId } from "../core/types";
 
 let events: TabEvent[] = [];
 let issues: ParseIssue[] = [];
+/** The tools picked in step 1. Empty means all of them. */
+let picked = new Set<string>();
+
+/** Every tool the setup covers, instant ones first. */
+const TOOLS: { id: SourceId; name: string; mark: MarkId; wait: string }[] = [
+  { id: "cursor", name: "Cursor", mark: "cursor", wait: "Instant" },
+  { id: "claude-code", name: "Claude Code", mark: "claude", wait: "Instant" },
+  { id: "chatgpt", name: "ChatGPT", mark: "openai", wait: "By email" },
+  { id: "claude", name: "Claude", mark: "claude", wait: "By email" },
+];
 
 export function bootTab(): void {
   const see = document.getElementById("see-example");
@@ -22,6 +34,7 @@ export function bootTab(): void {
   const paste = document.getElementById("tab-paste");
   const pasteUse = document.getElementById("tab-paste-use");
 
+  mountMarks();
   mountPicker();
   const playExample = () => openStory(exampleReport());
   see?.addEventListener("click", playExample);
@@ -130,7 +143,6 @@ const PICK_KEY = "the-tab:picked";
 function mountPicker(): void {
   const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-pick]")];
   if (buttons.length === 0) return;
-  let picked = new Set<string>();
   try {
     const saved = localStorage.getItem(PICK_KEY);
     if (saved) picked = new Set(JSON.parse(saved) as string[]);
@@ -149,6 +161,7 @@ function mountPicker(): void {
       const slow = picked.size === 0 || picked.has("chatgpt") || picked.has("claude");
       later.hidden = !slow;
     }
+    paintChips(chipsFor(events));
     try {
       localStorage.setItem(PICK_KEY, JSON.stringify([...picked]));
     } catch {
@@ -211,15 +224,45 @@ function paint(fresh = false): void {
   }
 }
 
+/** Each maker's mark next to its name on the step 1 chips and step 2 cards. */
+function mountMarks(): void {
+  document.querySelectorAll<HTMLButtonElement>("[data-pick]").forEach((button) => {
+    const tool = TOOLS.find((entry) => entry.id === button.dataset.pick);
+    if (tool) button.insertAdjacentHTML("afterbegin", markHtml(tool.mark));
+  });
+  document.querySelectorAll<HTMLElement>(".card-mark[data-mark]").forEach((slot) => {
+    slot.innerHTML = markHtml(slot.dataset.mark as MarkId);
+  });
+}
+
+/** The live checklist under the drop zone: one row per tool, ticked as its file lands. */
 function paintChips(chips: SourceChip[]): void {
   const list = document.getElementById("tab-chips");
+  const head = document.getElementById("tab-ready-head");
   if (!list) return;
-  list.innerHTML = chips
-    .map(
-      (chip) =>
-        `<li><strong>${esc(chip.name)}</strong> ${chip.count.toLocaleString("en-US")} ${chip.unit}</li>`,
-    )
+  const loaded = new Map(chips.map((chip) => [chip.source, chip]));
+  const rows = TOOLS.filter(
+    (tool) => picked.size === 0 || picked.has(tool.id) || loaded.has(tool.id),
+  );
+  list.innerHTML = rows
+    .map((tool) => {
+      const chip = loaded.get(tool.id);
+      const state = chip
+        ? `${chip.count.toLocaleString("en-US")} ${esc(chip.unit)}`
+        : `Not yet · ${tool.wait}`;
+      return `<li class="${chip ? "done" : ""}"><span class="tick" aria-hidden="true">${chip ? "✓" : ""}</span>${markHtml(tool.mark)}<strong>${esc(tool.name)}</strong><span class="state">${state}</span></li>`;
+    })
     .join("");
+  if (head) {
+    const ready = rows.filter((tool) => loaded.has(tool.id)).length;
+    head.textContent =
+      ready === 0
+        ? `0 of ${rows.length} ready`
+        : ready === rows.length
+          ? `All ${rows.length} ready. Press Play.`
+          : `${ready} of ${rows.length} ready. You can play now and add the rest later.`;
+    head.classList.toggle("is-ready", ready > 0);
+  }
 }
 
 function readPlans(): PlanPrices {
