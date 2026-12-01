@@ -452,6 +452,7 @@ function share(report: TabReport): string {
     <div class="share-actions">
       <button type="button" class="primary" data-share="download">Close out your tab</button>
       <button type="button" class="ghost" data-share="share">Share card</button>
+      <button type="button" class="see-all" data-summary>See it all on one page →</button>
     </div>
     <p class="share-foot">${esc(report.share.foot)}</p>
   </div>`;
