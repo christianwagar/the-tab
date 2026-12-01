@@ -85,6 +85,8 @@
 }
 
 .top-nav a {
+  position: relative;
+  padding: 4px 0;
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 500;
@@ -92,11 +94,38 @@
   text-transform: uppercase;
   text-decoration: none;
   color: var(--muted);
+  cursor: pointer;
   transition: color 0.15s;
 }
 
-.top-nav a:hover {
-  color: var(--text);
+/* A thin lime underline that slides in from the left on hover or keyboard focus. */
+.top-nav a:not(.top-source)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s var(--ease);
+}
+
+.top-nav a:hover,
+.top-nav a:focus-visible {
+  color: var(--accent);
+}
+
+.top-nav a:not(.top-source):hover::after,
+.top-nav a:not(.top-source):focus-visible::after {
+  transform: scaleX(1);
+}
+
+.top-nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
 .top-nav .top-source {
@@ -104,6 +133,16 @@
   border-radius: 999px;
   padding: 6px 12px;
   color: var(--text);
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.top-nav .top-source:hover,
+.top-nav .top-source:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  border-radius: 999px;
 }
 
 /* Shared type */
@@ -1040,6 +1079,7 @@
   .play-badge,
   .mosaic-wrap .mosaic,
   .ask-card,
+  .top-nav a::after,
   .go,
   .text-link span {
     transition: none;
