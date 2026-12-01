@@ -8,8 +8,9 @@
  * Quarter ends are not listed: `yearEvents` adds calendar quarter ends itself.
  */
 import type { DayCount } from "../types";
+import { moments } from "./moments";
 
-export type YearEventKind = "release" | "quarter";
+export type YearEventKind = "release" | "quarter" | "moment" | "farewell";
 
 export interface YearEvent {
   /** Local day, YYYY-MM-DD. */
@@ -63,6 +64,13 @@ export const modelReleases: YearEvent[] = [
       name: "Google",
       url: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-5/",
     },
+  },
+  {
+    date: "2026-06-09",
+    label: "Claude Fable 5",
+    detail: "Anthropic released Claude Fable 5, with Mythos 5 for a small group of defenders",
+    kind: "release",
+    source: { name: "Anthropic", url: "https://www.anthropic.com/news/claude-fable-5-mythos-5" },
   },
   {
     date: "2026-07-16",
@@ -122,7 +130,7 @@ const QUARTER_ENDS = [
  * Releases and calendar quarter ends that fall inside the days you have data for,
  * in date order. Calendar quarters only: a company's fiscal quarters can differ.
  */
-export function yearEvents(daily: DayCount[], releases: YearEvent[] = modelReleases): YearEvent[] {
+export function yearEvents(daily: DayCount[], releases: YearEvent[] = worldEvents()): YearEvent[] {
   const days = daily.filter((day) => day.inYear).map((day) => day.date);
   if (days.length === 0) return [];
   const first = days.reduce((a, b) => (a < b ? a : b));
@@ -143,20 +151,34 @@ export function yearEvents(daily: DayCount[], releases: YearEvent[] = modelRelea
     .sort((a, b) => a.date.localeCompare(b.date) || (a.kind === "quarter" ? 1 : -1));
 }
 
-export const MARKER_NOTE =
-  "Lime pins are model releases, dated from each maker's own announcement. Gray pins are calendar quarter ends (Mar 31, Jun 30, Sep 30, Dec 31). Your company's fiscal quarters may differ.";
+/** Releases plus the year's moments and farewells, as markers. */
+export function worldEvents(): YearEvent[] {
+  return [
+    ...modelReleases,
+    ...moments.map((moment) => ({
+      date: moment.date,
+      label: moment.label,
+      detail: moment.detail,
+      kind: moment.kind,
+      source: moment.source,
+    })),
+  ];
+}
 
-/** Dig deeper rows: one per release, with where its date came from. */
+export const MARKER_NOTE =
+  "Lime pins are model releases, dated from each maker's own announcement. Teal pins are the year's moments and purple pins are retirements, each from the source listed here. Gray pins are calendar quarter ends (Mar 31, Jun 30, Sep 30, Dec 31). Your company's fiscal quarters may differ.";
+
+/** Dig deeper rows: one per release, moment or farewell, with where its date came from. */
 export function eventSourceRows(events: YearEvent[]): [string, string][] {
   return events
-    .filter((event) => event.kind === "release" && event.source)
+    .filter((event) => event.kind !== "quarter" && event.source)
     .map((event) => [
       `${shortDate(event.date)} · ${event.label}`,
       event.source ? sourceHost(event.source.url) : "",
     ]);
 }
 
-function shortDate(date: string): string {
+export function shortDate(date: string): string {
   const months = [
     "Jan",
     "Feb",
@@ -176,7 +198,7 @@ function shortDate(date: string): string {
 }
 
 /** "blog.google/…/gemini-3-5" from the full address, short enough for a sheet row. */
-function sourceHost(url: string): string {
+export function sourceHost(url: string): string {
   const [host = "", ...path] = url
     .replace(/^https:\/\/(www\.)?/, "")
     .split("/")
