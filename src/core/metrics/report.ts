@@ -50,6 +50,7 @@ import { pickComparisons } from "./comparisons";
 import { analyzeEvents, type Conversation } from "./conversations";
 import { buildSessions, type Session } from "./sessions";
 import { eventSourceRows, MARKER_NOTE, yearEvents } from "../data/events";
+import { storyDeep, type StoryCardId } from "../story";
 
 export interface BuildOptions {
   plans?: PlanPrices;
@@ -249,7 +250,7 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
     droppedEvents,
   };
 
-  return { ...base, deep: deepSheets(base, config) };
+  return { ...base, deep: { ...deepSheets(base, config), ...storyDeep(base) } };
 }
 
 function toolHours(sessions: Session[]): ToolHours[] {
@@ -728,7 +729,7 @@ function buildLimits(
 function deepSheets(
   report: Omit<TabReport, "deep">,
   config: Assumptions,
-): Record<CardId, DeepSheet> {
+): Omit<Record<CardId, DeepSheet>, StoryCardId> {
   const tokenFn = report.tokensFootnote ?? "";
   const toolRows = report.tools.map(
     (tool) => [tool.name, formatDuration(tool.hours)] as [string, string],

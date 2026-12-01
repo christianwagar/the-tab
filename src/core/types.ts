@@ -87,6 +87,9 @@ export interface DayCount {
 }
 
 export type CardId =
+  | "year"
+  | "montage"
+  | "memoriam"
   | "welcome"
   | "hours"
   | "activity"

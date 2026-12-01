@@ -4,6 +4,7 @@ import { walkFromHours } from "./metrics/activity";
 import { pickComparisons } from "./metrics/comparisons";
 import type { Comparison, DayCount, TabReport } from "./types";
 import { eventSourceRows, MARKER_NOTE, yearEvents } from "./data/events";
+import { storyDeep, type StoryCardId } from "./story";
 
 /**
  * The approved example story. Numbers are illustration, labeled on every card.
@@ -19,7 +20,7 @@ export function exampleReport(): TabReport {
     { id: "chatgpt", name: "ChatGPT", hours: 39, color: "#22a884", mark: "openai" },
     { id: "gemini", name: "Gemini", hours: 18, color: "#2a788e", mark: "gemini" },
   ];
-  return {
+  const base: Omit<TabReport, "deep"> = {
     example: true,
     year: 2026,
     hours: 212,
@@ -128,11 +129,14 @@ export function exampleReport(): TabReport {
       "If you're counting tokens: 48.2 million this year. That is a footnote, not the headline.",
     limits: ["This is example data. Your files are not involved."],
     droppedEvents: 0,
-    deep: exampleDeep(comparisons, daily),
   };
+  return { ...base, deep: { ...exampleDeep(comparisons, daily), ...storyDeep(base) } };
 }
 
-function exampleDeep(comparisons: Comparison[], daily: DayCount[]): TabReport["deep"] {
+function exampleDeep(
+  comparisons: Comparison[],
+  daily: DayCount[],
+): Omit<TabReport["deep"], StoryCardId> {
   return {
     welcome: {
       q: "The questions every AI buyer is asking",

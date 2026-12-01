@@ -52,6 +52,12 @@ function bindSkyline(stage: HTMLElement): void {
     return count > 0 ? `${countOf(count, noun)} that day` : `No ${noun} that day`;
   };
 
+  const weekLine = (week: string | undefined) => {
+    if (week === undefined) return "";
+    const count = Number(week);
+    return `<span class="sky-week">${count > 0 ? `${countOf(count, noun)} that week` : `No ${noun} that week`}</span>`;
+  };
+
   const pickEvent = (at: string | null) => {
     clearMarks();
     picked?.classList.remove("is-picked");
@@ -65,7 +71,7 @@ function bindSkyline(stage: HTMLElement): void {
     marked = [chip, pin].filter((node): node is HTMLElement => Boolean(node));
     marked.forEach((node) => node.classList.add("is-picked"));
     if (!read || !chip) return;
-    read.innerHTML = `<span class="sky-date">${dayLabel(chip.dataset.day ?? "")}</span><span class="sky-what">${esc(chip.dataset.detail ?? "")}</span><strong>${usage(chip.dataset.day ?? "")}</strong>`;
+    read.innerHTML = `<span class="sky-date">${dayLabel(chip.dataset.day ?? "")}</span><span class="sky-what">${esc(chip.dataset.detail ?? "")}</span><strong>${usage(chip.dataset.day ?? "")}</strong>${weekLine(chip.dataset.week)}`;
   };
 
   const pick = (bar: HTMLElement | null) => {

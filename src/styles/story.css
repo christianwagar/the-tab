@@ -2118,6 +2118,16 @@ h2.display {
   cursor: pointer;
 }
 
+.sky-pin.moment {
+  --pin: var(--moment);
+  --pin-h: 124px;
+}
+
+.sky-pin.farewell {
+  --pin: var(--farewell);
+  --pin-h: 112px;
+}
+
 .sky-pin.quarter {
   --pin: var(--muted);
   --pin-h: 104px;
@@ -2198,6 +2208,8 @@ h2.display {
 }
 
 .sky-chip.release::before,
+.sky-chip.moment::before,
+.sky-chip.farewell::before,
 .sky-chip.quarter::before {
   content: "";
   width: 6px;
@@ -2208,6 +2220,15 @@ h2.display {
 
 .sky-chip.quarter::before {
   background: var(--muted);
+}
+
+.sky-chip.moment::before {
+  background: var(--moment);
+}
+
+.sky-chip.farewell::before {
+  border-radius: 50%;
+  background: var(--farewell);
 }
 
 .sky-chip.is-picked {
@@ -2244,7 +2265,317 @@ h2.display {
   background: var(--lime-2);
 }
 
+.sky-key i.mom {
+  margin-left: 6px;
+  background: var(--moment);
+}
+
+.sky-key i.bye {
+  margin-left: 6px;
+  background: var(--farewell);
+}
+
 .sky-key i.qtr {
   margin-left: 6px;
   background: var(--muted);
+}
+
+/* 01 The year in AI, 05 The year in review, 06 In memoriam: the 2026 story before your Tab. */
+
+.year-title {
+  font-size: 64px;
+}
+
+.year-sub {
+  margin-top: 8px;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.year-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.year-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-top: 3px solid var(--lime-2);
+}
+
+.year-stat.moment {
+  border-top-color: var(--moment);
+}
+
+.year-stat.farewell {
+  border-top-color: var(--farewell);
+}
+
+.year-stat .display {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.year-stat .k {
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.year-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 8px;
+}
+
+.year-list li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 16px;
+}
+
+.year-list li span {
+  flex: none;
+  width: 52px;
+  font: 500 12px var(--mono);
+  color: var(--moment);
+}
+
+.year-you {
+  font-size: 18px;
+}
+
+.year-you strong {
+  color: var(--lime-2);
+}
+
+.mt-title,
+.rip-title {
+  font-size: 40px;
+}
+
+.mt-head,
+.mt-row {
+  display: grid;
+  grid-template-columns: 34px 1fr 92px;
+  gap: 8px;
+  align-items: center;
+}
+
+.mt-head {
+  font: 500 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.mt-head span:last-child {
+  text-align: right;
+}
+
+.mt-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.mt-row {
+  min-height: 26px;
+  border-bottom: 1px solid var(--bg-3);
+}
+
+.mt-month {
+  font: 600 12px var(--mono);
+  color: var(--muted);
+}
+
+.mt-items {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.mt-item {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-left: 3px solid var(--lime-2);
+}
+
+.mt-item.moment {
+  border-left-color: var(--moment);
+}
+
+.mt-item.farewell {
+  border-left-color: var(--farewell);
+}
+
+.mt-quiet,
+.mt-more {
+  font: 500 11px var(--mono);
+  color: var(--faint);
+}
+
+.mt-more {
+  flex: none;
+  align-self: center;
+}
+
+.mt-you {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-end;
+}
+
+.mt-hrs {
+  font: 500 11px var(--mono);
+  color: var(--text);
+}
+
+.mt-meter {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-3);
+  overflow: hidden;
+}
+
+.mt-meter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--lime-2));
+  transform-origin: left center;
+}
+
+.card.on .mt-row {
+  animation: mt-in 0.35s var(--ease) both;
+  animation-delay: calc(var(--i) * 0.22s);
+}
+
+.card.on .mt-meter i {
+  animation: mt-grow 0.4s var(--ease) both;
+  animation-delay: calc(var(--i) * 0.22s + 0.12s);
+}
+
+.card.on .mt-best,
+.card.on .mt-total {
+  animation: mt-in 0.4s var(--ease) both;
+  animation-delay: 2.8s;
+}
+
+@keyframes mt-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mt-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.mt-best {
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.mt-best strong,
+.mt-total {
+  color: var(--lime-2);
+}
+
+.mt-total {
+  font: 600 13px var(--mono);
+}
+
+.rip-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.rip-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  column-gap: 10px;
+  padding-left: 10px;
+  border-left: 2px solid var(--farewell);
+}
+
+.rip-date {
+  grid-row: span 3;
+  font: 500 12px var(--mono);
+  color: var(--farewell);
+}
+
+.rip-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.rip-from {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rip-from:empty {
+  display: none;
+}
+
+.rip-you {
+  font: 500 12px var(--mono);
+  color: var(--lime-2);
+}
+
+.rip-back {
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  border-color: var(--moment);
+}
+
+.sky-week {
+  order: 4;
+  flex-basis: 100%;
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.on .mt-row,
+  .card.on .mt-meter i,
+  .card.on .mt-best,
+  .card.on .mt-total {
+    animation: none;
+  }
 }
