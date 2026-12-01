@@ -442,6 +442,33 @@
 
 /* The four questions */
 
+.ask-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 20px;
+  margin-bottom: 18px;
+}
+
+.ask-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.ask-tag {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .ask {
   list-style: none;
   margin: 0;
@@ -451,38 +478,59 @@
   gap: 12px;
 }
 
-.ask li {
+.ask-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: rgba(22, 27, 34, 0.7);
-  transition: border-color 0.2s;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
 }
 
-.ask li:hover {
-  border-color: #3d444d;
+.ask-card:hover,
+.ask-card:focus-visible {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.ask-q {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
 }
 
 .ask-num {
-  display: block;
-  margin-bottom: 18px;
+  margin-right: 6px;
+  font-family: var(--mono);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--accent);
 }
 
-.ask h3 {
-  margin: 0;
-  font-size: 18px;
+.ask-a {
+  margin-top: 16px;
+  font-family: var(--display);
+  font-size: clamp(40px, 4.6vw, 56px);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: 0.95;
+  color: var(--text);
 }
 
-.ask p {
-  margin: 4px 0 0;
-  font-size: 15px;
-  line-height: 1.45;
+.ask-l {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.4;
   color: var(--muted);
 }
 
@@ -953,20 +1001,16 @@
     gap: 8px;
   }
 
-  .ask li {
+  .ask-card {
     padding: 14px;
   }
 
-  .ask-num {
-    margin-bottom: 10px;
+  .ask-a {
+    font-size: 38px;
   }
 
-  .ask h3 {
-    font-size: 16px;
-  }
-
-  .ask p {
-    font-size: 14px;
+  .ask-l {
+    font-size: 13px;
   }
 
   .make-panel {
@@ -995,6 +1039,7 @@
   .hero-preview,
   .play-badge,
   .mosaic-wrap .mosaic,
+  .ask-card,
   .go,
   .text-link span {
     transition: none;

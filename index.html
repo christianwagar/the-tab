@@ -115,27 +115,38 @@
         </section>
 
         <section class="block" aria-labelledby="ask-title">
-          <h2 class="sr-only" id="ask-title">Four questions</h2>
+          <div class="ask-head">
+            <h2 class="ask-title" id="ask-title">Four answers in your Tab</h2>
+            <p class="ask-tag">From the sample. Tap one to see its card.</p>
+          </div>
           <ol class="ask">
             <li>
-              <span class="ask-num">01</span>
-              <h3>Consumption</h3>
-              <p>How much did I use AI?</p>
+              <button type="button" class="ask-card" data-card="hours">
+                <span class="ask-q"><span class="ask-num">01</span> How much did I use AI?</span>
+                <span class="ask-a" data-fill="hours">212 hours</span>
+                <span class="ask-l" data-fill="hoursNote">across 4 tools</span>
+              </button>
             </li>
             <li>
-              <span class="ask-num">02</span>
-              <h3>ROI</h3>
-              <p>What did I get for what I spent?</p>
+              <button type="button" class="ask-card" data-card="value">
+                <span class="ask-q"><span class="ask-num">02</span> What did I get for it?</span>
+                <span class="ask-a" data-fill="cost">$1.30</span>
+                <span class="ask-l">per useful outcome</span>
+              </button>
             </li>
             <li>
-              <span class="ask-num">03</span>
-              <h3>The right model</h3>
-              <p>Did I use the right model for the job?</p>
+              <button type="button" class="ask-card" data-card="right">
+                <span class="ask-q"><span class="ask-num">03</span> Right model for the job?</span>
+                <span class="ask-a" data-fill="right">34%</span>
+                <span class="ask-l">of premium spend went to simple tasks</span>
+              </button>
             </li>
             <li>
-              <span class="ask-num">04</span>
-              <h3>Output vs. outcome</h3>
-              <p>Am I producing more without getting more value?</p>
+              <button type="button" class="ask-card" data-card="value">
+                <span class="ask-q"><span class="ask-num">04</span> More output, more value?</span>
+                <span class="ask-a" data-fill="useful">59%</span>
+                <span class="ask-l" data-fill="usefulNote">of 2,416 chats ended useful</span>
+              </button>
             </li>
           </ol>
         </section>

@@ -13,10 +13,11 @@ let grid = false;
 let onKey: ((event: KeyboardEvent) => void) | null = null;
 let touchX: number | null = null;
 
-export function openStory(next: TabReport): void {
+/** Open the story, on its first card or on the card named by `start`. */
+export function openStory(next: TabReport, start?: (typeof CARD_ORDER)[number]): void {
   report = next;
   plays += 1;
-  index = 0;
+  index = start ? Math.max(0, CARD_ORDER.indexOf(start)) : 0;
   deepOpen = false;
   grid = false;
   const root = document.getElementById("tab-story");

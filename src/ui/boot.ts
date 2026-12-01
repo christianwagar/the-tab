@@ -5,7 +5,7 @@ import { buildReport } from "../core/metrics/report";
 import { chipsFor, intakeFiles, type SourceChip } from "../core/parse/intake";
 import type { ParseIssue, PlanPrices, SourceId, TabEvent } from "../core/types";
 import { closeStory, openStory } from "./player";
-import { mountHeroPreview } from "./preview";
+import { mountAnswers, mountHeroPreview } from "./preview";
 
 let events: TabEvent[] = [];
 let issues: ParseIssue[] = [];
@@ -27,6 +27,7 @@ export function bootTab(): void {
   see?.addEventListener("click", playExample);
   sample?.addEventListener("click", playExample);
   mountHeroPreview(playExample);
+  mountAnswers(exampleReport(), (card) => openStory(exampleReport(), card));
   browse?.addEventListener("click", () => input?.click());
   input?.addEventListener("change", () => {
     const files = input instanceof HTMLInputElement ? [...(input.files ?? [])] : [];
