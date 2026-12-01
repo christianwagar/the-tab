@@ -416,7 +416,7 @@ function share(report: TabReport): string {
     .join("");
   return `<div class="card-body share-body">
     <div>
-      <div class="display share-title"><em>’26</em> —<br>The Tab</div>
+      <div class="display share-title">The Tab</div>
       <p class="share-sub">A year with AI, itemized.</p>
     </div>
     <ul class="share-stats">

@@ -59,7 +59,7 @@ describe("CLI summary", () => {
     const code = await runCli(["--quiet"], { ...silent(lines), home, cwd: home });
     expect(code).toBe(0);
     const recap = lines.join("");
-    expect(recap).toContain("’26 — The Tab");
+    expect(recap).toContain("The Tab");
     expect(recap).toContain("Modeled, not metered.");
     expect(recap).toContain("Finding value in the volume.");
     expect(recap).toContain("Claude Code");

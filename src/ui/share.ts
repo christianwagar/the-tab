@@ -43,7 +43,7 @@ export async function exportShareCard(
     try {
       await navigator.share({
         files: [file],
-        title: "’26 — The Tab",
+        title: "The Tab",
         text: report.example ? "Example data from The Tab." : "My year with AI, from The Tab.",
       });
       return "Shared.";
@@ -76,11 +76,7 @@ function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.font = `700 120px ${DISPLAY}`;
-  ctx.fillStyle = "#c2e66b";
-  ctx.fillText("’26", 84, 280);
-  const prefix = ctx.measureText("’26").width;
   ctx.fillStyle = "#e6edf3";
-  ctx.fillText(" —", 84 + prefix, 280);
   ctx.fillText("THE TAB", 84, 392);
   ctx.font = `500 40px ${TEXT}`;
   ctx.fillStyle = "#8b949e";

@@ -51,7 +51,7 @@ function renderShell(): void {
   const note = report.example ? "Example data" : "On this device";
   root.innerHTML = `
     <header class="story-chrome">
-      <div class="wordmark"><em>’26</em> — The Tab</div>
+      <div class="wordmark">The Tab</div>
       <div class="chrome-actions">
         <span class="chrome-note">${note}</span>
         <button type="button" id="tab-story-grid">All cards</button>
@@ -165,7 +165,7 @@ function setGrid(open: boolean): void {
   if (!open || !page) return;
   page.innerHTML = `
     <div class="grid-head">
-      <h2><em>’26</em> — The Tab</h2>
+      <h2>The Tab</h2>
       <p>${report.example ? "Example card sequence. Time is the headline. Tokens stay in Dig deeper." : "Your card sequence. Time is the headline. Tokens stay in Dig deeper."}</p>
     </div>
     <div class="card-grid">

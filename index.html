@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>’26 — The Tab</title>
+    <title>The Tab</title>
     <meta
       name="description"
       content="A private, in-browser year-end recap of your whole AI stack. Finding value in the volume. Your files never leave the browser."
@@ -15,9 +15,9 @@
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="’26 — The Tab" />
+    <meta property="og:site_name" content="The Tab" />
     <meta property="og:url" content="https://the-tab.christianwagar.workers.dev" />
-    <meta property="og:title" content="’26 — The Tab" />
+    <meta property="og:title" content="The Tab" />
     <meta
       property="og:description"
       content="A private, in-browser year-end recap of your whole AI stack. Finding value in the volume."
@@ -27,10 +27,10 @@
     <meta property="og:image:height" content="640" />
     <meta
       property="og:image:alt"
-      content="’26 — The Tab. Finding value in the volume. A private year-end recap that stays in the browser."
+      content="The Tab. Finding value in the volume. A private year-end recap that stays in the browser."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="’26 — The Tab" />
+    <meta name="twitter:title" content="The Tab" />
     <meta
       name="twitter:description"
       content="A private, in-browser year-end recap of your whole AI stack. Finding value in the volume."
@@ -38,7 +38,7 @@
     <meta name="twitter:image" content="https://the-tab.christianwagar.workers.dev/og.png" />
     <meta
       name="twitter:image:alt"
-      content="’26 — The Tab. Finding value in the volume. A private year-end recap that stays in the browser."
+      content="The Tab. Finding value in the volume. A private year-end recap that stays in the browser."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,7 +50,7 @@
   <body>
     <div id="tab-landing">
       <header class="top">
-        <a class="wordmark" href="#top"><em>’26</em> — The Tab</a>
+        <a class="wordmark" href="#top">The Tab</a>
         <nav class="top-nav" aria-label="Page">
           <a href="#make">Make your Tab</a>
           <a href="#limits">What a file can tell you</a>
@@ -62,49 +62,55 @@
       <main id="top">
         <section class="hero">
           <div class="hero-copy">
-            <p class="kicker">Your 2026 Tab</p>
             <h1 class="hero-title">The Tab</h1>
             <p class="hero-sub">Your year with AI, itemized.</p>
             <p class="tagline">Finding value in the volume.</p>
-            <p class="hero-lede">
-              The Tab is a free, private recap of how you used AI across every tool you pay for. It
-              cuts through token maxing, the habit of bragging about raw token volume. AI is a tool,
-              not the solution. Time is the headline. Tokens show up only if you dig deeper.
-            </p>
             <div class="actions">
-              <button type="button" class="go" id="see-example">Try it with sample data</button>
+              <button
+                type="button"
+                class="go"
+                id="see-example"
+                title="Made-up data, so you can see a year before you export anything."
+              >
+                Try it with sample data
+              </button>
               <a class="text-link" href="#make"
                 >Make yours in 3 steps <span aria-hidden="true">→</span></a
               >
             </div>
-            <p class="sample-note">
-              The sample is made-up data, so you can see a year before you export anything.
-            </p>
             <p class="promise">
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path
                   d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z"
                 />
               </svg>
-              <span
-                >Runs entirely in your browser. Your exports are read locally and never uploaded. No
-                tracking.</span
-              >
+              <span>Runs in your browser. Nothing is uploaded.</span>
             </p>
           </div>
           <button
             type="button"
             class="hero-preview"
             id="hero-preview"
-            aria-label="Try the sample data"
+            aria-label="Play the sample tab"
           >
             <span class="fig-head">
               <span class="fig-mark"><strong>The Tab</strong> / 2026</span>
               <span class="fig-tag">Example data</span>
             </span>
-            <span class="mosaic" id="hero-mosaic"></span>
+            <span class="mosaic-wrap">
+              <span class="mosaic" id="hero-mosaic"></span>
+              <span class="play-badge" aria-hidden="true">
+                <span class="play-icon">
+                  <svg viewBox="0 0 16 16">
+                    <path
+                      d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5Z"
+                    />
+                  </svg>
+                </span>
+                Play the sample
+              </span>
+            </span>
             <span class="fig-cap"><span>Fig. 1 — your year, mapped</span><span>2026</span></span>
-            <span class="preview-cap">Tap to try the sample</span>
           </button>
         </section>
 
@@ -433,9 +439,15 @@
             </div>
             <div class="about-copy">
               <p>
-                The Tab is a side project by Christian Wagar. A big token count tells you how much
-                you used AI, not what it did for you. AI is a tool, not the solution, so The Tab
-                leads with time and asks what that time actually bought you.
+                The Tab is a free, private recap of how you used AI across every tool you pay for.
+                It cuts through token maxing, the habit of bragging about raw token volume. A big
+                token count tells you how much you used AI, not what it did for you. AI is a tool,
+                not the solution, so The Tab leads with time and asks what that time actually bought
+                you. Tokens show up only if you dig deeper.
+              </p>
+              <p>
+                The Tab is a side project by Christian Wagar. Your exports are read on your device
+                and never uploaded, and there is no tracking.
               </p>
               <p>
                 It should be simple enough for a teenager to read and deep enough for a CEO to use.
@@ -455,9 +467,7 @@
       </main>
 
       <footer class="foot">
-        <p>
-          <span class="wordmark"><em>’26</em> — The Tab</span> Parsing stays in your browser.
-        </p>
+        <p><span class="wordmark">The Tab</span> Parsing stays in your browser.</p>
         <a href="https://github.com/christianwagar/the-tab">github.com/christianwagar/the-tab</a>
       </footer>
     </div>

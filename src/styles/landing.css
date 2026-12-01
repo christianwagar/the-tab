@@ -179,29 +179,13 @@
 }
 
 .tagline {
-  margin: 0 0 22px;
+  margin: 0 0 32px;
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent);
-}
-
-.hero-lede {
-  margin: 0 0 28px;
-  max-width: 54ch;
-  font-size: 18px;
-  line-height: 1.55;
-  color: var(--muted);
-}
-
-.sample-note {
-  margin: 14px 0 0;
-  max-width: 46ch;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--muted);
 }
 
 .promise {
@@ -238,11 +222,100 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.2s var(--ease);
+  transition:
+    border-color 0.2s var(--ease),
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
 }
 
-.hero-preview:hover {
-  border-color: #484f58;
+.hero-preview:hover,
+.hero-preview:focus-visible {
+  border-color: var(--accent);
+  transform: translateY(-3px);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.45),
+    0 0 0 1px var(--accent-soft),
+    0 0 32px var(--accent-soft);
+}
+
+.hero-preview:active {
+  transform: translateY(-1px);
+}
+
+/* A big play button over the map, so it reads as something to press. */
+.mosaic-wrap {
+  position: relative;
+  display: block;
+}
+
+.mosaic-wrap .mosaic {
+  display: block;
+  transition: opacity 0.2s var(--ease);
+}
+
+.hero-preview:hover .mosaic {
+  opacity: 0.6;
+}
+
+.play-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px 10px 10px;
+  border: 1px solid rgba(194, 230, 107, 0.5);
+  border-radius: 999px;
+  background: rgba(13, 17, 23, 0.88);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s var(--ease);
+}
+
+.hero-preview:hover .play-badge,
+.hero-preview:focus-visible .play-badge {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.play-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.play-icon svg {
+  width: 18px;
+  height: 18px;
+  margin-left: 3px;
+  fill: var(--bg);
+}
+
+/* Three soft pulses when the page opens, then still. */
+.play-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(194, 230, 107, 0.6);
+  animation: play-pulse 1.6s var(--ease) 0.6s 3;
+}
+
+@keyframes play-pulse {
+  to {
+    box-shadow: 0 0 0 16px rgba(194, 230, 107, 0);
+  }
 }
 
 .fig-head,
@@ -283,15 +356,6 @@
 .fig-cap {
   font-family: var(--mono);
   font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.preview-cap {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -881,10 +945,6 @@
     padding-top: 56px;
   }
 
-  .hero-lede {
-    font-size: 17px;
-  }
-
   .limit-grid {
     grid-template-columns: 1fr;
   }
@@ -933,9 +993,19 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-preview,
+  .play-badge,
+  .mosaic-wrap .mosaic,
   .go,
   .text-link span {
     transition: none;
+  }
+
+  .hero-preview:hover {
+    transform: none;
+  }
+
+  .play-icon::after {
+    animation: none;
   }
 }
 
