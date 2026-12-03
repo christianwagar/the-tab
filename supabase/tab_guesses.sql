@@ -1,5 +1,5 @@
 -- The Tab: anonymous guess-vs-actual numbers in Supabase.
--- Applied to the project as migration "tab_guesses_insert_only".
+-- Applied to the Supabase project "The Tab". (An earlier copy sits in the Portfolio project, unused.)
 -- The public (anon / publishable) key may insert a row and nothing else:
 -- no select, update or delete. Read the rows in the Supabase dashboard or SQL editor.
 create table public.tab_guesses (
