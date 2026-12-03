@@ -10,6 +10,12 @@
     // Only the guess route runs the Worker first. Every other path is a plain static file.
     "run_worker_first": ["/api/*"],
   },
+  // With both set, guesses go to Supabase (supabase/tab_guesses.sql, insert-only for this key).
+  // Delete these two lines to go back to D1. The publishable key is meant to be public.
+  "vars": {
+    "SUPABASE_URL": "https://zumyfivazhttxqavyxcy.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_2ALcutAtnSSNi4tl2nlaIQ_g_piFFyI",
+  },
   // Anonymous guess-vs-actual numbers. See migrations/0001_guesses.sql.
   "d1_databases": [
     {

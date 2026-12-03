@@ -1,12 +1,16 @@
 /**
  * The Tab's Worker. It serves the static site, plus one route:
- * POST /api/guess stores an anonymous guess-vs-actual row in D1.
+ * POST /api/guess stores an anonymous guess-vs-actual row.
+ *
+ * Where it goes: Supabase when SUPABASE_URL and SUPABASE_KEY are set (wrangler.jsonc vars),
+ * otherwise D1. The Supabase table (supabase/tab_guesses.sql) lets the public key insert
+ * and nothing else: no reads, updates or deletes.
  *
  * Stored: year, guess and real hours and chats (rounded), which tools. Nothing else.
  * Not stored: IP, user agent, cookies, an id, or the time. The rate limiter keys on the
  * connecting address in memory only; it never reaches the database.
  */
-import { parseShare } from "../src/core/guess";
+import { parseShare, type GuessShare } from "../src/core/guess";
 
 interface D1Statement {
   bind(...values: unknown[]): D1Statement;
@@ -26,6 +30,10 @@ export interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   DB?: D1Like;
   GUESS_LIMIT?: RateLimit;
+  /** e.g. https://<ref>.supabase.co. With SUPABASE_KEY set, guesses go to Supabase instead of D1. */
+  SUPABASE_URL?: string;
+  /** The project's publishable key. Safe in public: the table allows insert only. */
+  SUPABASE_KEY?: string;
 }
 
 const MAX_BODY = 2048;
@@ -52,7 +60,8 @@ export async function handleGuess(
   if (request.method !== "POST") return reply(405, "Use POST.", { Allow: "POST" });
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return reply(403, "Not from this site.");
-  if (!env.DB) return reply(503, "Not set up yet.");
+  const supabase = Boolean(env.SUPABASE_URL && env.SUPABASE_KEY);
+  if (!supabase && !env.DB) return reply(503, "Not set up yet.");
 
   if (env.GUESS_LIMIT) {
     const key = request.headers.get("CF-Connecting-IP") ?? "unknown";
@@ -74,6 +83,11 @@ export async function handleGuess(
   const share = parseShare(body, now.getUTCFullYear());
   if (!share) return reply(400, "Those numbers don't look right.");
 
+  if (supabase) {
+    const stored = await storeInSupabase(env, share);
+    return stored ? done() : reply(502, "Couldn't add it right now.");
+  }
+  if (!env.DB) return reply(503, "Not set up yet.");
   if (!tableReady) {
     await env.DB.exec(SCHEMA);
     tableReady = true;
@@ -90,7 +104,42 @@ export async function handleGuess(
       share.tools.join(","),
     )
     .run();
+  return done();
+}
+
+function done(): Response {
   return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+}
+
+/** One insert through Supabase's REST API with the publishable key. Row-level security allows only this. */
+export async function storeInSupabase(
+  env: Pick<Env, "SUPABASE_URL" | "SUPABASE_KEY">,
+  share: GuessShare,
+  send: typeof fetch = fetch,
+): Promise<boolean> {
+  const base = (env.SUPABASE_URL ?? "").replace(/\/+$/, "");
+  const key = env.SUPABASE_KEY ?? "";
+  try {
+    const response = await send(`${base}/rest/v1/tab_guesses`, {
+      method: "POST",
+      headers: {
+        apikey: key,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({
+        year: share.year,
+        guess_hours: share.guessHours,
+        actual_hours: share.actualHours,
+        guess_chats: share.guessChats,
+        actual_chats: share.actualChats,
+        tools: share.tools,
+      }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 function reply(status: number, message: string, extra: Record<string, string> = {}): Response {

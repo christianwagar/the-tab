@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
-import { handleGuess, resetForTests, SCHEMA, type Env } from "./index";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { handleGuess, resetForTests, SCHEMA, storeInSupabase, type Env } from "./index";
 
 const URL_ = new URL("https://the-tab.example/api/guess");
 const NOW = new Date("2026-12-20T12:00:00Z");
@@ -128,5 +128,72 @@ describe("POST /api/guess", () => {
       .replace(/;$/, "")
       .trim();
     expect(SCHEMA).toBe(sql.replace(/;\s*$/, ""));
+  });
+});
+
+describe("POST /api/guess with Supabase set", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("sends the cleaned row to Supabase instead of D1, with the publishable key only", async () => {
+    const { env, rows } = fakeEnv();
+    const sent: { url: string; init: RequestInit }[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      sent.push({ url, init });
+      return new Response(null, { status: 201 });
+    });
+    const response = await handleGuess(
+      post(GOOD),
+      {
+        ...env,
+        SUPABASE_URL: "https://demo.supabase.example/",
+        SUPABASE_KEY: "sb_publishable_test",
+      },
+      URL_,
+      NOW,
+    );
+    expect(response.status).toBe(204);
+    expect(rows).toEqual([]);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.url).toBe("https://demo.supabase.example/rest/v1/tab_guesses");
+    const headers = sent[0]?.init.headers as Record<string, string>;
+    expect(headers.apikey).toBe("sb_publishable_test");
+    expect(headers.Authorization).toBeUndefined();
+    expect(JSON.parse(String(sent[0]?.init.body))).toEqual({
+      year: 2026,
+      guess_hours: 120,
+      actual_hours: 250,
+      guess_chats: 900,
+      actual_chats: 1530,
+      tools: ["chatgpt", "cursor"],
+    });
+  });
+
+  it("says so when Supabase turns the row away", async () => {
+    const { env } = fakeEnv();
+    vi.stubGlobal("fetch", async () => new Response("no", { status: 401 }));
+    const response = await handleGuess(
+      post(GOOD),
+      { ...env, DB: undefined, SUPABASE_URL: "https://demo.supabase.example", SUPABASE_KEY: "k" },
+      URL_,
+      NOW,
+    );
+    expect(response.status).toBe(502);
+  });
+
+  it("returns false when the network fails", async () => {
+    const send = (async () => {
+      throw new Error("offline");
+    }) as unknown as typeof fetch;
+    const share = {
+      year: 2026,
+      guessHours: 10,
+      actualHours: 20,
+      guessChats: null,
+      actualChats: 30,
+      tools: [],
+    };
+    expect(
+      await storeInSupabase({ SUPABASE_URL: "https://x", SUPABASE_KEY: "k" }, share, send),
+    ).toBe(false);
   });
 });
