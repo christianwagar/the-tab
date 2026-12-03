@@ -50,12 +50,15 @@ import { pickComparisons } from "./comparisons";
 import { analyzeEvents, type Conversation } from "./conversations";
 import { buildSessions, type Session } from "./sessions";
 import { eventSourceRows, MARKER_NOTE, yearEvents } from "../data/events";
+import { storyDeep, type StoryCardId } from "../story";
 
 export interface BuildOptions {
   plans?: PlanPrices;
   config?: Assumptions;
   now?: Date;
   example?: boolean;
+  /** Their guess from before they played, shown next to the real numbers. */
+  guess?: { hours: number | null; chats: number | null } | null;
 }
 
 const SOURCE_ORDER: SourceId[] = ["claude", "cursor", "chatgpt", "claude-code"];
@@ -152,6 +155,7 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
 
   const base: Omit<TabReport, "deep"> = {
     example: options.example ?? false,
+    guess: options.guess ?? null,
     year,
     hours: roundHours(hours),
     hoursNote,
@@ -246,7 +250,7 @@ export function buildReport(raw: TabEvent[], options: BuildOptions = {}): TabRep
     droppedEvents,
   };
 
-  return { ...base, deep: deepSheets(base, config) };
+  return { ...base, deep: { ...deepSheets(base, config), ...storyDeep(base) } };
 }
 
 function toolHours(sessions: Session[]): ToolHours[] {
@@ -725,7 +729,7 @@ function buildLimits(
 function deepSheets(
   report: Omit<TabReport, "deep">,
   config: Assumptions,
-): Record<CardId, DeepSheet> {
+): Omit<Record<CardId, DeepSheet>, StoryCardId> {
   const tokenFn = report.tokensFootnote ?? "";
   const toolRows = report.tools.map(
     (tool) => [tool.name, formatDuration(tool.hours)] as [string, string],

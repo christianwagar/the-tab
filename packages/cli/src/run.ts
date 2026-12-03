@@ -58,7 +58,7 @@ export function parseArgs(argv: string[]): CliArgs {
 export function recapLines(report: TabReport): string[] {
   const tools = report.tools.map((tool) => `${tool.name} ${shortDuration(tool.hours)}`).join(" · ");
   return [
-    "’26 — The Tab",
+    "The Tab",
     `${report.year} · ${formatDuration(report.hours)} modeled · ${report.chats.toLocaleString("en-US")} ${report.chatNoun}`,
     tools || "No tools in this file.",
     "Finding value in the volume.",

@@ -30,6 +30,10 @@
   --slate: #414487;
   --purple: #440154;
 
+  /* Story markers: the year's moments and its retirements. Lighter than the ramp so they read on dark. */
+  --moment: #3cc9a3;
+  --farewell: #b08cf0;
+
   /* Type matches christianwagar's site: Barlow Condensed headings, IBM Plex text. */
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: "Barlow Condensed", "Arial Narrow", sans-serif;

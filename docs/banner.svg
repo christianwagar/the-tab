@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="bannerTitle bannerDesc">
-  <title id="bannerTitle">’26 — The Tab</title>
+  <title id="bannerTitle">The Tab</title>
   <desc id="bannerDesc">Time and value over tokens.</desc>
   <rect width="1280" height="360" fill="#0d1117"/>
   <text x="72" y="112" fill="#c2e66b" font-family="DM Sans, Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2.2">YEAR-END RECAP</text>
   <text x="72" y="196" font-family="DM Sans, Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="72" font-weight="700" letter-spacing="-3.2">
-    <tspan fill="#c2e66b">’26</tspan><tspan fill="#e6edf3"> — The Tab</tspan>
+    <tspan fill="#e6edf3">The Tab</tspan>
   </text>
   <text x="72" y="246" fill="#8b949e" font-family="DM Sans, Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="500">Time and value over tokens.</text>
   <g aria-hidden="true">

@@ -1,4 +1,6 @@
+import { hasGuess, revealLine } from "../core/guess";
 import {
+  countOf,
   durationParts,
   esc,
   formatDuration,
@@ -12,14 +14,28 @@ import type { CardId, DayCount, TabReport } from "../core/types";
 import { journeys } from "../core/data/journeys";
 import { geoFrames } from "./geo-frames";
 import { markHtml } from "./marks";
-import { yearEvents } from "../core/data/events";
+import { shortDate, yearEvents } from "../core/data/events";
+import { weekCount } from "../core/data/moments";
+import {
+  busiestMoment,
+  comeback,
+  farewells,
+  storyItems,
+  storyMonths,
+  yearCounts,
+  type StoryItem,
+} from "../core/story";
 
+/** The 2026 story first, then the reveal of your Tab, then the cards that itemize it. */
 export const CARD_ORDER: CardId[] = [
-  "welcome",
-  "hours",
-  "activity",
+  "year",
   "skyline",
   "trend",
+  "activity",
+  "montage",
+  "memoriam",
+  "welcome",
+  "hours",
   "persona",
   "models",
   "value",
@@ -29,17 +45,20 @@ export const CARD_ORDER: CardId[] = [
 ];
 
 export const CARD_CAPS = [
-  "01 Welcome",
-  "02 Hours + walk",
-  "03 Daily activity",
-  "04 Year in 3D",
-  "05 Monthly trend",
-  "06 AI personality",
-  "07 Top models",
-  "08 Value check",
-  "09 Right model",
-  "10 Next year",
-  "11 Share card",
+  "01 The year in AI",
+  "02 Year in 3D",
+  "03 Month by month",
+  "04 Day by day",
+  "05 The year in review",
+  "06 In memoriam",
+  "07 Your Tab",
+  "08 Hours + walk",
+  "09 AI personality",
+  "10 Top models",
+  "11 Value check",
+  "12 Right model",
+  "13 Next year",
+  "14 Share card",
 ];
 
 const VIRIDIS = ["#440154", "#414487", "#2a788e", "#22a884", "#7ad151", "#c2e66b", "#d9f0a3"];
@@ -55,6 +74,12 @@ function exampleTag(report: TabReport): string {
 
 function cardBody(report: TabReport, id: CardId, play: number): string {
   switch (id) {
+    case "year":
+      return yearOpener(report);
+    case "montage":
+      return montage(report);
+    case "memoriam":
+      return memoriam(report);
     case "welcome":
       return welcome(report);
     case "hours":
@@ -80,6 +105,119 @@ function cardBody(report: TabReport, id: CardId, play: number): string {
   }
 }
 
+/** Card 1: the year everyone lived through, before the one that was yours. */
+function yearOpener(report: TabReport): string {
+  const counts = yearCounts(report.year);
+  const items = storyItems(report.year);
+  const you =
+    report.activeDays > 0
+      ? `<p class="year-you">You were there for <strong>${countOf(report.activeDays, "days")}</strong> of it.</p>`
+      : "";
+  if (items.length === 0) {
+    return `<div class="card-body year-body">
+    <div>
+      <p class="eyebrow">Before your Tab</p>
+      <h2 class="display year-title">${report.year}<br>in AI</h2>
+    </div>
+    <p class="year-sub">We don't have this year's launches and moments on file yet. Your Tab still adds up the same.</p>
+    ${you}
+  </div>`;
+  }
+  const stat = (value: number, label: string, kind: string) =>
+    `<div class="year-stat panel ${kind}"><span class="display">${value}</span><span class="k">${label}</span></div>`;
+  const headline = items
+    .filter((item) => item.kind === "moment")
+    .slice(0, 4)
+    .map(
+      (item) =>
+        `<li class="${item.kind}"><span>${esc(shortDate(item.date))}</span>${esc(item.label)}</li>`,
+    )
+    .join("");
+  return `<div class="card-body year-body">
+    <div>
+      <p class="eyebrow">Before your Tab</p>
+      <h2 class="display year-title">${report.year}<br>in AI</h2>
+      <p class="year-sub">What a year.</p>
+    </div>
+    <div class="year-stats">
+      ${stat(counts.releases, counts.releases === 1 ? "launch" : "launches", "release")}
+      ${stat(counts.moments, counts.moments === 1 ? "moment" : "moments", "moment")}
+      ${stat(counts.farewells, counts.farewells === 1 ? "retirement" : "retirements", "farewell")}
+    </div>
+    ${headline ? `<ul class="year-list fill">${headline}</ul>` : `<div class="fill"></div>`}
+    ${you}
+    <p class="fine">Every date has its source in Dig deeper.</p>
+  </div>`;
+}
+
+/** Card 5: the year flashes by month by month, with your hours adding up beside it. */
+function montage(report: TabReport): string {
+  const months = storyMonths(report);
+  const yearTotal = months[months.length - 1]?.total ?? 0;
+  const rows = months
+    .map((month, at) => {
+      const items = month.items;
+      const shown = items
+        .slice(0, 2)
+        .map((item) => `<span class="mt-item ${item.kind}">${esc(item.label)}</span>`)
+        .join("");
+      const more = items.length > 2 ? `<span class="mt-more">+${items.length - 2}</span>` : "";
+      const pct = yearTotal > 0 ? Math.round((month.total / yearTotal) * 100) : 0;
+      return `<li class="mt-row" style="--i:${at}">
+        <span class="mt-month">${esc(monthShort(month.month))}</span>
+        <span class="mt-items">${shown || `<span class="mt-quiet">quiet</span>`}${more}</span>
+        <span class="mt-you"><span class="mt-hrs">${month.hours > 0 ? esc(shortDuration(month.hours)) : "–"}</span><span class="mt-meter"><i style="width:${pct}%"></i></span></span>
+      </li>`;
+    })
+    .join("");
+  const busiest = busiestMoment(report);
+  const line = busiest
+    ? `<p class="mt-best panel">Your busiest moment: <strong>${esc(countOf(busiest.count, report.chatNoun))}</strong> the week of ${esc(momentPhrase(busiest.item))}.</p>`
+    : "";
+  return `<div class="card-body mt-body">
+    <div>
+      <p class="eyebrow">The year in review</p>
+      <h2 class="display mt-title">How it went down</h2>
+    </div>
+    <div class="mt-head"><span>Month</span><span>What happened</span><span>You, adding up</span></div>
+    <ol class="mt-list fill">${rows}</ol>
+    ${line}
+    <p class="mt-total">${yearTotal > 0 ? `${esc(formatDuration(yearTotal))} by December 31.` : "Your hours show up here once your files have some."}</p>
+  </div>`;
+}
+
+/** "Jun 12 (Fable 5 pulled)": the date, with the moment's own label. */
+function momentPhrase(item: StoryItem): string {
+  return `${shortDate(item.date)} (${item.label})`;
+}
+
+/** Card 6: what the year retired, with your time with it when your files name it. */
+function memoriam(report: TabReport): string {
+  const gone = farewells(report);
+  const back = comeback(report.year);
+  const rows = gone
+    .map(({ moment, yours }) => {
+      const names = (moment.models ?? [moment.label]).join(" · ");
+      const mine =
+        yours !== null
+          ? `<span class="rip-you">You spent ${esc(formatDuration(yours))} with it</span>`
+          : "";
+      return `<li class="rip-row"><span class="rip-date">${esc(shortDate(moment.date))}</span><span class="rip-name">${esc(names)}</span><span class="rip-from">${moment.from ? `Retired from ${esc(moment.from)}` : ""}</span>${mine}</li>`;
+    })
+    .join("");
+  const saga = back
+    ? `<p class="rip-back panel">And ${esc(back.name)}: pulled ${esc(shortDate(back.gone))}, back ${esc(shortDate(back.back))}. Some of them come back.</p>`
+    : "";
+  return `<div class="card-body rip-body">
+    <div>
+      <p class="eyebrow">In memoriam</p>
+      <h2 class="display rip-title">Gone, not<br>forgotten</h2>
+    </div>
+    ${rows ? `<ol class="rip-list fill">${rows}</ol>` : `<p class="year-sub fill">No retirements on file for ${report.year}.</p>`}
+    ${saga}
+  </div>`;
+}
+
 function welcome(report: TabReport): string {
   const max = Math.max(...report.tools.map((tool) => tool.hours), 1);
   const rows = report.tools.length
@@ -93,17 +231,35 @@ function welcome(report: TabReport): string {
   const parts = durationParts(report.hours);
   return `<div class="card-body">
     <div>
-      <p class="welcome-kicker">Your year with AI</p>
+      <p class="welcome-kicker">Your ${report.year} Tab</p>
       <div class="display welcome-hours">${esc(parts.value)}</div>
       <div class="hours-unit">${esc(parts.unit)}</div>
     </div>
     <p class="welcome-tag">Finding value in the volume.</p>
-    <p class="welcome-sub">This is the short version. Dig deeper has the extra detail.</p>
+    ${guessReveal(report) || `<p class="welcome-sub">This is the short version. Dig deeper has the extra detail.</p>`}
     <div class="fill">
       <div class="stack-label">Your AI stack</div>
       <div class="stack-rows">${rows}</div>
     </div>
   </div>`;
+}
+
+/** Guess vs. real, when they guessed before playing. The share button is opt-in. */
+function guessReveal(report: TabReport): string {
+  const guess = report.guess;
+  if (report.example || !hasGuess(guess)) return "";
+  const lines = [
+    guess.hours !== null ? revealLine(guess.hours, report.hours, "hours") : "",
+    guess.chats !== null ? revealLine(guess.chats, report.chats, report.chatNoun) : "",
+  ]
+    .filter(Boolean)
+    .map((line) => `<p>${esc(line)}</p>`)
+    .join("");
+  return `<div class="guess-reveal panel">
+      ${lines}
+      <button type="button" class="guess-share" data-guess-share>Add my guess anonymously</button>
+      <p class="fine guess-fine">Sends only your guess, these totals rounded to 10, the year and which tools. Nothing else.</p>
+    </div>`;
 }
 
 /** One comparison per play, so a replay shows the next one. */
@@ -170,7 +326,7 @@ function skyline(report: TabReport): string {
     <div class="sky-read panel" data-sky-read aria-live="polite">
       <span class="sky-hint">Drag to turn. Pinch or scroll to zoom. Tap a day or a marker.</span>
     </div>
-    <div class="hm-legend sky-legend"><span>Less</span>${legend}<span>More</span><span class="sky-key"><i class="rel"></i>Release<i class="qtr"></i>Quarter end</span></div>
+    <div class="hm-legend sky-legend"><span>Less</span>${legend}<span>More</span><span class="sky-key"><i class="rel"></i>Launch<i class="mom"></i>Moment<i class="bye"></i>Retired<i class="qtr"></i>Quarter</span></div>
   </div>`;
 }
 
@@ -184,7 +340,9 @@ function skylineMarkers(report: TabReport): string {
         month: "short",
         day: "numeric",
       });
-      return `<button type="button" class="sky-chip ${event.kind}" data-sky-event="${at}" data-day="${esc(event.date)}" data-detail="${esc(event.detail)}"><span>${esc(date)}</span>${esc(event.label)}</button>`;
+      const week =
+        event.kind === "quarter" ? "" : ` data-week="${weekCount(report.daily, event.date)}"`;
+      return `<button type="button" class="sky-chip ${event.kind}" data-sky-event="${at}" data-day="${esc(event.date)}" data-detail="${esc(event.detail)}"${week}><span>${esc(date)}</span>${esc(event.label)}</button>`;
     })
     .join("");
   return `<div class="sky-chips" data-sky-chips role="group" aria-label="What happened in AI this year">${chips}</div>`;
@@ -416,7 +574,7 @@ function share(report: TabReport): string {
     .join("");
   return `<div class="card-body share-body">
     <div>
-      <div class="display share-title"><em>’26</em> —<br>The Tab</div>
+      <div class="display share-title">The Tab</div>
       <p class="share-sub">A year with AI, itemized.</p>
     </div>
     <ul class="share-stats">
@@ -433,6 +591,7 @@ function share(report: TabReport): string {
     <div class="share-actions">
       <button type="button" class="primary" data-share="download">Close out your tab</button>
       <button type="button" class="ghost" data-share="share">Share card</button>
+      <button type="button" class="see-all" data-summary>See it all on one page →</button>
     </div>
     <p class="share-foot">${esc(report.share.foot)}</p>
   </div>`;

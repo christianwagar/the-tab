@@ -2,6 +2,8 @@ import type { TabReport } from "../core/types";
 import { shareHoursLabel } from "../core/format";
 import { markLabel, markPath } from "./marks";
 import { drawMosaic } from "./mosaic";
+import { buildSummary, type SummaryTile } from "../core/summary";
+import { isoMonths } from "./iso";
 
 const DISPLAY = "'Barlow Condensed', 'Arial Narrow', sans-serif";
 const TEXT = "'IBM Plex Sans', sans-serif";
@@ -19,21 +21,62 @@ export async function exportShareCard(
   report: TabReport,
   mode: "download" | "share",
 ): Promise<string> {
-  if (document.fonts?.load) {
-    await Promise.all(FACES.map((face) => document.fonts.load(face).catch(() => [])));
-  }
-  if (document.fonts?.ready) await document.fonts.ready;
+  await loadFaces();
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1920;
   const ctx = canvas.getContext("2d");
   if (!ctx) return "Could not draw the card.";
   drawCard(ctx, report);
+  return deliver(canvas, mode, "26-the-tab.png", {
+    title: "The Tab",
+    text: report.example ? "Example data from The Tab." : "My year with AI, from The Tab.",
+    shared: "Shared.",
+    downloaded:
+      mode === "share"
+        ? "Downloaded the card. There is no video stitch in this version."
+        : "Downloaded.",
+  });
+}
+
+/** The one-page summary as a 1920 × 1200 image. Same numbers as the summary page. */
+export async function exportSummaryImage(
+  report: TabReport,
+  mode: "download" | "share",
+): Promise<string> {
+  await loadFaces();
+  const canvas = document.createElement("canvas");
+  canvas.width = SUM_W;
+  canvas.height = SUM_H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "Could not draw the summary.";
+  drawSummary(ctx, report);
+  return deliver(canvas, mode, `the-tab-${report.year}-summary.png`, {
+    title: "The Tab",
+    text: report.example ? "Example data from The Tab." : "My year with AI, on one page.",
+    shared: "Shared.",
+    downloaded: "Saved the image.",
+  });
+}
+
+async function loadFaces(): Promise<void> {
+  if (document.fonts?.load) {
+    await Promise.all(FACES.map((face) => document.fonts.load(face).catch(() => [])));
+  }
+  if (document.fonts?.ready) await document.fonts.ready;
+}
+
+async function deliver(
+  canvas: HTMLCanvasElement,
+  mode: "download" | "share",
+  name: string,
+  words: { title: string; text: string; shared: string; downloaded: string },
+): Promise<string> {
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob((value) => resolve(value), "image/png"),
   );
-  if (!blob) return "Could not encode the card.";
-  const file = new File([blob], "26-the-tab.png", { type: "image/png" });
+  if (!blob) return "Could not encode the image.";
+  const file = new File([blob], name, { type: "image/png" });
 
   if (
     mode === "share" &&
@@ -41,12 +84,8 @@ export async function exportShareCard(
     navigator.canShare?.({ files: [file] })
   ) {
     try {
-      await navigator.share({
-        files: [file],
-        title: "’26 — The Tab",
-        text: report.example ? "Example data from The Tab." : "My year with AI, from The Tab.",
-      });
-      return "Shared.";
+      await navigator.share({ files: [file], title: words.title, text: words.text });
+      return words.shared;
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return "Share cancelled.";
     }
@@ -55,14 +94,12 @@ export async function exportShareCard(
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "26-the-tab.png";
+  link.download = name;
   document.body.appendChild(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
-  return mode === "share"
-    ? "Downloaded the card. There is no video stitch in this version."
-    : "Downloaded.";
+  return words.downloaded;
 }
 
 function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
@@ -76,11 +113,7 @@ function drawCard(ctx: CanvasRenderingContext2D, report: TabReport): void {
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.font = `700 120px ${DISPLAY}`;
-  ctx.fillStyle = "#c2e66b";
-  ctx.fillText("’26", 84, 280);
-  const prefix = ctx.measureText("’26").width;
   ctx.fillStyle = "#e6edf3";
-  ctx.fillText(" —", 84 + prefix, 280);
   ctx.fillText("THE TAB", 84, 392);
   ctx.font = `500 40px ${TEXT}`;
   ctx.fillStyle = "#8b949e";
@@ -202,4 +235,156 @@ function drawMark(
   ctx.fillStyle = "#e6edf3";
   ctx.fill(new Path2D(path));
   ctx.restore();
+}
+
+const SUM_W = 1920;
+const SUM_H = 1200;
+
+function drawSummary(ctx: CanvasRenderingContext2D, report: TabReport): void {
+  const summary = buildSummary(report);
+  const pad = 72;
+  ctx.fillStyle = "#0d1117";
+  ctx.fillRect(0, 0, SUM_W, SUM_H);
+  ctx.fillStyle = "#c2e66b";
+  ctx.fillRect(pad, 0, SUM_W - pad * 2, 8);
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+
+  ctx.font = `700 56px ${DISPLAY}`;
+  ctx.fillStyle = "#e6edf3";
+  ctx.fillText("THE TAB", pad, 112);
+  ctx.font = `500 28px ${TEXT}`;
+  ctx.fillStyle = "#8b949e";
+  ctx.fillText(`Your ${summary.year} Tab · the whole year on one page`, pad, 158);
+  if (summary.example) roundPill(ctx, pad, 186, "EXAMPLE DATA");
+
+  const heroY = summary.example ? 408 : 380;
+  ctx.font = `700 200px ${DISPLAY}`;
+  ctx.fillStyle = "#e6edf3";
+  ctx.fillText(summary.hours.value, pad, heroY);
+  const heroW = ctx.measureText(summary.hours.value).width;
+  ctx.font = `600 40px ${TEXT}`;
+  ctx.fillStyle = "#c2e66b";
+  ctx.fillText(`${summary.hours.unit} with AI`, pad + heroW + 28, heroY);
+  ctx.font = `500 28px ${TEXT}`;
+  ctx.fillStyle = "#8b949e";
+  let lineY = heroY + 52;
+  for (const line of [summary.hoursNote, ...summary.guessLines]) {
+    ctx.fillText(fit(ctx, line, 1100), pad, lineY);
+    lineY += 40;
+  }
+  drawMosaic(ctx, SUM_W - pad - 330, 96, 330);
+
+  const cols = 4;
+  const gap = 20;
+  const top = 520;
+  const tileW = (SUM_W - pad * 2 - gap * (cols - 1)) / cols;
+  const tileH = 300;
+  summary.tiles.forEach((tile, index) => {
+    const x = pad + (index % cols) * (tileW + gap);
+    const y = top + Math.floor(index / cols) * (tileH + gap);
+    drawTile(ctx, tile, x, y, tileW, tileH);
+  });
+
+  ctx.textAlign = "center";
+  ctx.font = `500 24px ${TEXT}`;
+  ctx.fillStyle = "#6e7681";
+  ctx.fillText(report.share.foot, SUM_W / 2, SUM_H - 30);
+  ctx.textAlign = "left";
+}
+
+function drawTile(
+  ctx: CanvasRenderingContext2D,
+  tile: SummaryTile,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  const inner = w - 48;
+  ctx.fillStyle = "#161b22";
+  ctx.strokeStyle = "#30363d";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 18);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.font = `500 20px ${MONO}`;
+  ctx.fillStyle = "#8b949e";
+  ctx.fillText(tile.label.toUpperCase(), x + 24, y + 44);
+
+  ctx.font = `700 64px ${DISPLAY}`;
+  ctx.fillStyle = "#e6edf3";
+  ctx.fillText(fit(ctx, tile.value.toUpperCase(), inner), x + 24, y + 110);
+  if (tile.unit) {
+    ctx.font = `500 21px ${TEXT}`;
+    ctx.fillStyle = "#c2e66b";
+    ctx.fillText(fit(ctx, tile.unit, inner), x + 24, y + 142);
+  }
+
+  const visualTop = y + 160;
+  if (tile.months && tile.months.some((hours) => hours > 0)) {
+    for (const face of isoMonths(tile.months, Math.min(inner, 320), 84)) {
+      ctx.beginPath();
+      face.points.forEach(([px, py], corner) => {
+        if (corner === 0) ctx.moveTo(x + 24 + px, visualTop + py);
+        else ctx.lineTo(x + 24 + px, visualTop + py);
+      });
+      ctx.closePath();
+      ctx.fillStyle = face.fill;
+      ctx.fill();
+    }
+  } else if (tile.bars?.length) {
+    tile.bars.slice(0, 4).forEach((bar, row) => {
+      const ry = visualTop + row * 21;
+      let lx = x + 24;
+      if (bar.mark) {
+        drawMark(ctx, bar.mark, lx, ry + 1, 15);
+        lx += 22;
+      }
+      ctx.font = `600 16px ${TEXT}`;
+      ctx.fillStyle = "#e6edf3";
+      ctx.fillText(fit(ctx, bar.label, 150), lx, ry + 14);
+      ctx.font = `500 15px ${MONO}`;
+      ctx.fillStyle = "#8b949e";
+      ctx.textAlign = "right";
+      ctx.fillText(bar.text, x + w - 24, ry + 14);
+      ctx.textAlign = "left";
+      const trackX = x + 24 + 180;
+      const trackW = inner - 180 - 70;
+      ctx.fillStyle = "#21262d";
+      ctx.fillRect(trackX, ry + 6, trackW, 6);
+      ctx.fillStyle = bar.color;
+      ctx.fillRect(trackX, ry + 6, Math.max(2, (trackW * Math.min(100, bar.pct)) / 100), 6);
+    });
+  }
+
+  if (tile.note) {
+    ctx.font = `500 19px ${TEXT}`;
+    ctx.fillStyle = "#8b949e";
+    const lines = wrap(ctx, tile.note, inner, 2);
+    lines.forEach((line, index) => ctx.fillText(line, x + 24, y + h - 46 + index * 26));
+  }
+}
+
+function wrap(ctx: CanvasRenderingContext2D, text: string, max: number, limit: number): string[] {
+  const words = text.split(" ");
+  const lines: string[] = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width <= max || !line) {
+      line = next;
+      continue;
+    }
+    lines.push(line);
+    line = word;
+  }
+  if (line) lines.push(line);
+  if (lines.length <= limit) return lines;
+  const kept = lines.slice(0, limit);
+  kept[limit - 1] = fit(ctx, `${kept[limit - 1]} ${lines.slice(limit).join(" ")}`, max);
+  return kept;
 }

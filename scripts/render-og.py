@@ -106,9 +106,7 @@ def main() -> None:
 
     draw.text((72, 56), "YOUR 2026 TAB", font=font(MONO, 16), fill=LIME)
     title = font(DISPLAY, 112)
-    draw.text((72, 78), "’26", font=title, fill=LIME)
-    mark = draw.textlength("’26", font=title)
-    draw.text((72 + mark, 78), " — THE TAB", font=title, fill=TEXT)
+    draw.text((72, 78), "THE TAB", font=title, fill=TEXT)
 
     draw.text((72, 222), "Your year with AI, itemized.", font=font(FONT_MED, 30), fill=TEXT)
     draw.text((72, 272), "FINDING VALUE IN THE VOLUME.", font=font(MONO, 20), fill=LIME)

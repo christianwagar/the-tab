@@ -11,5 +11,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src", "packages/cli/src"]
+  "include": ["src", "packages/cli/src", "worker"]
 }
