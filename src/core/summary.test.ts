@@ -54,6 +54,31 @@ describe("buildSummary", () => {
     }
   });
 
+  it("keeps the walk and the pop-culture lines on the summary", () => {
+    const report = exampleReport();
+    const summary = buildSummary(report);
+    expect(summary.compares.map((line) => line.sentence)).toEqual([
+      report.walk.sentence,
+      ...report.comparisons.map((line) => line.sentence),
+    ]);
+    expect(report.comparisons.length).toBeGreaterThan(0);
+    expect(
+      summary.compares.some(
+        (line) => line.id !== "walk" && /watching|listening|riding|flying/.test(line.sentence),
+      ),
+    ).toBe(true);
+  });
+
+  it("does not invent a comparison when the report has none", () => {
+    const report = exampleReport();
+    const blank = {
+      ...report,
+      comparisons: [],
+      walk: { ...report.walk, sentence: "" },
+    };
+    expect(buildSummary(blank).compares).toEqual([]);
+  });
+
   it("adds the guess lines only for a real tab with a guess", () => {
     const report = { ...exampleReport(), example: false, guess: { hours: 100, chats: null } };
     expect(buildSummary(report).guessLines).toEqual([

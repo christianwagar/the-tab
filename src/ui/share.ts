@@ -2,7 +2,7 @@ import type { TabReport } from "../core/types";
 import { shareHoursLabel } from "../core/format";
 import { markLabel, markPath } from "./marks";
 import { drawMosaic } from "./mosaic";
-import { buildSummary, type SummaryTile } from "../core/summary";
+import { buildSummary, type Summary, type SummaryTile } from "../core/summary";
 import { isoMonths } from "./iso";
 
 const DISPLAY = "'Barlow Condensed', 'Arial Narrow', sans-serif";
@@ -39,18 +39,20 @@ export async function exportShareCard(
   });
 }
 
-/** The one-page summary as a 1920 × 1200 image. Same numbers as the summary page. */
+/** The one-page summary as an image. Same numbers as the summary page, including the comparisons. */
 export async function exportSummaryImage(
   report: TabReport,
   mode: "download" | "share",
 ): Promise<string> {
   await loadFaces();
+  const summary = buildSummary(report);
+  const frame = summaryFrame(summary);
   const canvas = document.createElement("canvas");
   canvas.width = SUM_W;
-  canvas.height = SUM_H;
+  canvas.height = frame.height;
   const ctx = canvas.getContext("2d");
   if (!ctx) return "Could not draw the summary.";
-  drawSummary(ctx, report);
+  drawSummary(ctx, report, summary, frame);
   return deliver(canvas, mode, `the-tab-${report.year}-summary.png`, {
     title: "The Tab",
     text: report.example ? "Example data from The Tab." : "My year with AI, on one page.",
@@ -239,12 +241,35 @@ function drawMark(
 
 const SUM_W = 1920;
 const SUM_H = 1200;
+const COMPARE_ROW = 100;
 
-function drawSummary(ctx: CanvasRenderingContext2D, report: TabReport): void {
-  const summary = buildSummary(report);
+interface SummaryFrame {
+  height: number;
+  bandTop: number;
+  tileTop: number;
+}
+
+/** Room under the hours note for the boxed comparisons, then the same tiles. */
+function summaryFrame(summary: Summary): SummaryFrame {
+  const heroY = summary.example ? 408 : 380;
+  const noteLines = 1 + summary.guessLines.length;
+  const noteBottom = heroY + 52 + noteLines * 40;
+  const count = summary.compares.length;
+  if (count === 0) return { height: SUM_H, bandTop: 0, tileTop: 520 };
+  const bandTop = noteBottom + 16;
+  const tileTop = bandTop + Math.ceil(count / 2) * COMPARE_ROW + 8;
+  return { height: tileTop + 300 + 20 + 300 + 80, bandTop, tileTop };
+}
+
+function drawSummary(
+  ctx: CanvasRenderingContext2D,
+  report: TabReport,
+  summary: Summary,
+  frame: SummaryFrame,
+): void {
   const pad = 72;
   ctx.fillStyle = "#0d1117";
-  ctx.fillRect(0, 0, SUM_W, SUM_H);
+  ctx.fillRect(0, 0, SUM_W, frame.height);
   ctx.fillStyle = "#c2e66b";
   ctx.fillRect(pad, 0, SUM_W - pad * 2, 8);
   ctx.textBaseline = "alphabetic";
@@ -274,10 +299,13 @@ function drawSummary(ctx: CanvasRenderingContext2D, report: TabReport): void {
     lineY += 40;
   }
   drawMosaic(ctx, SUM_W - pad - 330, 96, 330);
+  if (summary.compares.length > 0) {
+    drawCompareGrid(ctx, summary.compares, pad, frame.bandTop, SUM_W - pad * 2);
+  }
 
   const cols = 4;
   const gap = 20;
-  const top = 520;
+  const top = frame.tileTop;
   const tileW = (SUM_W - pad * 2 - gap * (cols - 1)) / cols;
   const tileH = 300;
   summary.tiles.forEach((tile, index) => {
@@ -289,8 +317,41 @@ function drawSummary(ctx: CanvasRenderingContext2D, report: TabReport): void {
   ctx.textAlign = "center";
   ctx.font = `500 24px ${TEXT}`;
   ctx.fillStyle = "#6e7681";
-  ctx.fillText(report.share.foot, SUM_W / 2, SUM_H - 30);
+  ctx.fillText(report.share.foot, SUM_W / 2, frame.height - 30);
   ctx.textAlign = "left";
+}
+
+function drawCompareGrid(
+  ctx: CanvasRenderingContext2D,
+  lines: Summary["compares"],
+  x: number,
+  y: number,
+  width: number,
+): void {
+  const gap = 16;
+  const colW = (width - gap) / 2;
+  const boxH = 88;
+  lines.forEach((line, index) => {
+    const col = index % 2;
+    const row = Math.floor(index / 2);
+    const bx = x + col * (colW + gap);
+    const by = y + row * COMPARE_ROW;
+    ctx.fillStyle = "#161b22";
+    ctx.strokeStyle = "#30363d";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, colW, boxH, 16);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = `600 26px ${TEXT}`;
+    ctx.fillStyle = "#e6edf3";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    const wrapped = wrap(ctx, line.sentence, colW - 40, 2);
+    wrapped.forEach((text, lineIndex) => {
+      ctx.fillText(text, bx + 20, by + 36 + lineIndex * 32);
+    });
+  });
 }
 
 function drawTile(

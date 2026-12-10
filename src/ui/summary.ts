@@ -1,5 +1,5 @@
 import { esc } from "../core/format";
-import { buildSummary, type SummaryTile } from "../core/summary";
+import { buildSummary, type SummaryCompare, type SummaryTile } from "../core/summary";
 import type { TabReport } from "../core/types";
 import { CARD_ORDER } from "./cards";
 import { isoSvg } from "./iso";
@@ -24,9 +24,23 @@ export function summaryHtml(report: TabReport): string {
         <p class="sum-status" aria-live="polite"></p>
       </div>
     </header>
+    ${compareHtml(summary.compares)}
     <div class="sum-grid">${tiles}</div>
     <p class="sum-foot">Every number comes from ${summary.example ? "the example" : "your files"}. Where they had none, it says n/a. Tap a tile for its card.</p>
   </div>`;
+}
+
+/** Same box for the walk and every pop-culture line. Each one opens the hours card. */
+function compareHtml(lines: SummaryCompare[]): string {
+  if (lines.length === 0) return "";
+  const hours = Math.max(0, CARD_ORDER.indexOf("hours"));
+  const boxes = lines
+    .map(
+      (line) =>
+        `<button type="button" class="compare-line" data-go="${hours}">${esc(line.sentence)}</button>`,
+    )
+    .join("");
+  return `<div class="sum-compares">${boxes}</div>`;
 }
 
 function tileHtml(tile: SummaryTile): string {
