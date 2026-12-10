@@ -8,8 +8,6 @@ import { mountSkylines } from "./skyline";
 
 let report: TabReport | null = null;
 let index = 0;
-/** How many times a story has opened on this page. The hours card rotates its comparison on each replay. */
-let plays = -1;
 let deepOpen = false;
 let summary = false;
 const HINT_KEY = "the-tab:nav-hint";
@@ -19,7 +17,6 @@ let touchX: number | null = null;
 /** Open the story, on its first card or on the card named by `start`. */
 export function openStory(next: TabReport, start?: (typeof CARD_ORDER)[number]): void {
   report = next;
-  plays += 1;
   index = start ? Math.max(0, CARD_ORDER.indexOf(start)) : 0;
   deepOpen = false;
   summary = false;
@@ -148,7 +145,7 @@ function mountCards(): void {
   const cards = document.getElementById("tab-cards");
   if (!cards || !report) return;
   cards.innerHTML = CARD_ORDER.map((id, cardIndex) =>
-    cardArticle(report as TabReport, id, cardIndex === index, plays),
+    cardArticle(report as TabReport, id, cardIndex === index),
   ).join("");
   mountSkylines(cards);
 }
@@ -279,7 +276,8 @@ async function saveSummary(button: HTMLButtonElement): Promise<void> {
 /** One click handler for every jump: chapter list, progress bar, summary tiles and "See it all". */
 function onJump(event: Event): void {
   const target = event.target;
-  if (!(target instanceof HTMLElement)) return;
+  // Tool marks and the 3D chart are SVG, not HTML elements. A tap on them still belongs to the tile.
+  if (!(target instanceof Element)) return;
   const save = target.closest<HTMLButtonElement>("[data-summary-save]");
   if (save) {
     void saveSummary(save);

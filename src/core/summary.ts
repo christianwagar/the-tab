@@ -11,6 +11,12 @@ export interface SummaryBar {
   mark?: MarkId;
 }
 
+/** A boxed "that's like" line on the summary. The walk, then the pop-culture picks. */
+export interface SummaryCompare {
+  id: string;
+  sentence: string;
+}
+
 /** One tile of the one-page summary. Every value comes from the report, never a filler number. */
 export interface SummaryTile {
   /** The story card this tile opens. */
@@ -32,6 +38,8 @@ export interface Summary {
   hoursNote: string;
   /** Guess vs. real lines, only when they guessed before playing. */
   guessLines: string[];
+  /** Walk first, then each pop-culture comparison. Empty when the report has none. */
+  compares: SummaryCompare[];
   tiles: SummaryTile[];
 }
 
@@ -53,6 +61,7 @@ export function buildSummary(report: TabReport): Summary {
     hours: durationParts(report.hours),
     hoursNote: `${report.activeDays} of ${report.daysInYear} days · ${report.avgMinutesPerDay} min a day`,
     guessLines,
+    compares: summaryCompares(report),
     tiles: [
       stackTile(report),
       activityTile(report),
@@ -64,6 +73,16 @@ export function buildSummary(report: TabReport): Summary {
       rightTile(report),
     ],
   };
+}
+
+/** Sentences already written on the report. Nothing new is invented here. */
+function summaryCompares(report: TabReport): SummaryCompare[] {
+  const lines: SummaryCompare[] = [];
+  if (report.walk.sentence) lines.push({ id: "walk", sentence: report.walk.sentence });
+  for (const comparison of report.comparisons) {
+    lines.push({ id: comparison.id, sentence: comparison.sentence });
+  }
+  return lines;
 }
 
 function stackTile(report: TabReport): SummaryTile {

@@ -376,6 +376,12 @@
   gap: 14px;
 }
 
+/* These cards are taller than a short phone. Grow and scroll instead of squashing the list over the stats. */
+.card[data-card="year"] .card-body,
+.card[data-card="hours"] .card-body {
+  flex: 1 0 auto;
+}
+
 .fill {
   flex: 1;
   min-height: 0;
@@ -695,24 +701,43 @@ h2.display {
   color: var(--muted);
 }
 
-.hours-like {
-  margin: 10px 0 0;
-  max-width: 30ch;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--lime);
+.compare-stack,
+.sum-compares {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.walk p {
-  font-size: 16px;
+.compare-line {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 650;
   line-height: 1.35;
-  font-weight: 500;
+  text-align: left;
+}
+
+button.compare-line {
+  cursor: pointer;
+}
+
+button.compare-line:hover,
+button.compare-line:focus-visible {
+  border-color: var(--accent);
 }
 
 .walk .pin {
-  margin-top: 6px;
+  margin: 6px 0 0;
   font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
   color: var(--muted);
 }
 
@@ -1565,12 +1590,16 @@ h2.display {
     display: none;
   }
   .stage {
+    /* `auto` sizes to the phone, and the phone is 100% of that column. The cycle is 0 wide. */
+    grid-template-columns: minmax(0, 1fr);
     padding: 0;
     gap: 0;
   }
   .deck {
     position: relative;
     display: block;
+    width: 100%;
+    min-width: 0;
     height: 100%;
   }
   /* On a phone the arrows sit on the card's edges, small and quiet. Tap zones still work. */
@@ -1600,8 +1629,12 @@ h2.display {
   .deck-meta {
     display: none;
   }
+  .compare-stack {
+    margin-inline: 28px;
+  }
   .phone {
     width: 100%;
+    min-width: 0;
     height: 100%;
     max-height: none;
     aspect-ratio: auto;
@@ -1904,6 +1937,18 @@ h2.display {
 .sum-tile:hover .sum-open,
 .sum-tile:focus-visible .sum-open {
   color: var(--accent);
+}
+
+.sum-compares {
+  margin: 0 0 22px;
+}
+
+@media (min-width: 800px) {
+  .sum-compares {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
 }
 
 .sum-foot {
@@ -2331,6 +2376,8 @@ h2.display {
   padding: 0;
   list-style: none;
   gap: 8px;
+  flex: none;
+  justify-content: flex-start;
 }
 
 .year-list li {
